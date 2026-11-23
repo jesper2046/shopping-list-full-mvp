@@ -178,6 +178,8 @@ test.describe('Shopping List App', () => {
     });
     await pageA.waitForTimeout(500);
     await expect(pageA.locator('input[placeholder="Lägg till en uppgift"]')).toBeVisible({ timeout: 10000 });
+    // Listan är inte delad än – bara ägaren räknas som medlem
+    await expect(pageA.locator('.text-indigo-500.font-bold.text-sm')).toHaveText(/^1$/);
     await pageA.fill('input[placeholder="Lägg till en uppgift"]', 'Mjölk');
     await pageA.click('button[type="button"]:has-text("+")');
     await expect(pageA.locator('text=Mjölk')).toBeVisible();
@@ -225,6 +227,8 @@ test.describe('Shopping List App', () => {
     await pageB.waitForTimeout(500);
     await expect(pageB.locator('input[placeholder="Lägg till en uppgift"]')).toBeVisible({ timeout: 10000 });
     await expect(pageB.locator('text=Mjölk')).toBeVisible();
+    // Listan är nu delad – ägare + användare B räknas som medlemmar
+    await expect(pageB.locator('.text-indigo-500.font-bold.text-sm')).toHaveText(/^2$/);
 
     // User B lägger till Bröd
     await pageB.fill('input[placeholder="Lägg till en uppgift"]', 'Bröd');

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 
-const API = '';
+const API = 'http://13.63.160.116:8000';
 
 function App() {
   const WORD_DATA_BACKUP = [
