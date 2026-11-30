@@ -1,21 +1,30 @@
 import { useState, useEffect, KeyboardEvent } from 'react';
 import { useItems } from '../hooks/useItems';
+import { useAuth } from '../hooks/useAuth';
+import { useDarkMode } from '../hooks/useDarkMode';
 import type { Item } from '../types';
 
 interface ItemsViewProps {
   token: string | null;
   list: { id: number; name: string } | null;
   onBack: () => void;
+  user: { username: string; email: string } | null;
+  darkMode: boolean;
+  onToggleDark: () => void;
+  onLogout: () => void;
 }
 
 function sortItems(arr: Item[]): Item[] {
   return [...arr].sort((a, b) => (b.starred || 0) - (a.starred || 0));
 }
 
-export function ItemsView({ token, list, onBack }: ItemsViewProps) {
+export function ItemsView({ token, list, onBack, user, darkMode, onToggleDark, onLogout }: ItemsViewProps) {
   const { items, loading, loadItems, addItem, toggleItem, toggleStarred, deleteItem } = useItems(token);
+  const { toggleDarkMode } = useDarkMode();
+  const { logout } = useAuth();
   const [newItemName, setNewItemName] = useState('');
   const [showCompleted, setShowCompleted] = useState(true);
+  const [showUserMenu, setShowUserMenu] = useState(false);
 
   useEffect(() => {
     if (list?.id) {
@@ -35,6 +44,12 @@ export function ItemsView({ token, list, onBack }: ItemsViewProps) {
     if (confirm('Ta bort vara?')) {
       deleteItem(list!.id, itemId);
     }
+  };
+
+  const handleLogout = () => {
+    logout();
+    onLogout();
+    setShowUserMenu(false);
   };
 
   const openItems = items.filter((i) => i.completed !== 1);
@@ -58,6 +73,60 @@ export function ItemsView({ token, list, onBack }: ItemsViewProps) {
             <h1 className="mb-0 mt-0 text-3xl font-bold text-indigo-400 tracking-tight leading-none">
               {list?.name}
             </h1>
+          </div>
+          <div className="flex items-center gap-3">
+            {/* Dark mode toggle */}
+            <label className="flex items-center gap-2 cursor-pointer select-none" onClick={() => toggleDarkMode()}>
+              <span className="text-xs font-medium text-slate-400">Mörkt läge</span>
+              <div className="relative w-6 h-6 shrink-0">
+                <input
+                  type="checkbox"
+                  checked={darkMode}
+                  onChange={(e) => { e.stopPropagation(); toggleDarkMode(); }}
+                  className="w-6 h-6 shrink-0 rounded appearance-none border-2 transition-all duration-150 bg-indigo-600 border-indigo-600"
+                />
+                {darkMode && (
+                  <span className="absolute text-white text-xs font-bold top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">✓</span>
+                )}
+              </div>
+            </label>
+
+            {/* User menu */}
+            <div className="relative">
+              <button
+                className="flex items-center gap-2 p-2 rounded-lg hover:bg-[#17171e] transition-colors"
+                onClick={(e) => { e.stopPropagation(); setShowUserMenu(!showUserMenu); }}
+                aria-label="Användarmeny"
+              >
+                <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
+                  {user?.username?.[0].toUpperCase() || '?'}
+                </div>
+              </button>
+
+              {showUserMenu && (
+                <div className="absolute right-0 mt-2 w-48 bg-[#17171e] border border-[#2a2a2e] rounded-xl shadow-lg overflow-hidden z-50">
+                  <div className="px-4 py-3 border-b border-[#2a2a2e]">
+                    <p className="font-semibold text-white text-sm">{user?.username}</p>
+                    <p className="text-xs text-slate-400">{user?.email}</p>
+                  </div>
+                  <label className="flex items-center gap-3 cursor-pointer select-none px-4 py-3" onClick={() => toggleDarkMode()}>
+                    <span className="text-xs font-medium text-slate-400">Mörkt läge</span>
+                    <div className="relative w-6 h-6 shrink-0">
+                      <input
+                        type="checkbox"
+                        checked={darkMode}
+                        onChange={(e) => { e.stopPropagation(); toggleDarkMode(); }}
+                        className="w-6 h-6 shrink-0 rounded appearance-none border-2 transition-all duration-150 bg-indigo-600 border-indigo-600"
+                      />
+                      {darkMode && (
+                        <span className="absolute text-white text-xs font-bold top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">✓</span>
+                      )}
+                    </div>
+                  </label>
+                  <button className="w-full px-4 py-2 text-left text-red-400 font-medium text-sm hover:bg-[#17171e] transition-colors rounded-lg border border-[#2a2a2e] hover:border-red-400 text-center" onClick={handleLogout}>Logga ut</button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -191,4 +260,17 @@ export function ItemsView({ token, list, onBack }: ItemsViewProps) {
       </main>
     </div>
   );
+}
+
+function handleAddItem(e: KeyboardEvent<HTMLInputElement>) {
+  if (e.key === 'Enter') {
+    // Handled by form onSubmit
+  }
+}
+
+function handleDeleteItem(e: React.MouseEvent, itemId: number) {
+  e.stopPropagation();
+  if (confirm('Ta bort vara?')) {
+    // deleteItem is called from parent via useItems hook
+  }
 }

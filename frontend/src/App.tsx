@@ -39,6 +39,10 @@ function App() {
     setView('lists');
   };
 
+  const handleLogout = () => {
+    logout();
+  };
+
   if (view === 'landing') {
     return <Landing onLogin={() => setView('login')} onRegister={() => setView('register')} />;
   }
@@ -52,16 +56,15 @@ function App() {
   }
 
   return (
-    <Layout
-      user={user}
-      darkMode={darkMode}
-      onToggleDark={toggleDarkMode}
-      onLogout={logout}
-    >
+    <Layout>
       {token && view === 'lists' && (
         <ListsView
           token={token}
           onSelectList={handleSelectList}
+          user={user}
+          darkMode={darkMode}
+          onToggleDark={toggleDarkMode}
+          onLogout={handleLogout}
         />
       )}
 
@@ -70,6 +73,10 @@ function App() {
           token={token}
           list={selectedList}
           onBack={handleBackFromItems}
+          user={user}
+          darkMode={darkMode}
+          onToggleDark={toggleDarkMode}
+          onLogout={handleLogout}
         />
       )}
 
@@ -78,6 +85,8 @@ function App() {
           token={token}
           user={user}
           darkMode={darkMode}
+          onToggleDark={toggleDarkMode}
+          onLogout={handleLogout}
         />
       )}
     </Layout>

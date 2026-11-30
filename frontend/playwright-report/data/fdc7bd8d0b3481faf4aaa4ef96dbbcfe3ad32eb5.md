@@ -6,107 +6,30 @@
 
 # Test info
 
-- Name: admin-tabs.spec.ts >> Admin – tabs: Users, Lists, Items >> Admin – Items tab: visar alla varor med lista och ägare
-- Location: tests\admin-tabs.spec.ts:69:3
+- Name: admin-tabs.spec.ts >> Admin – tabs: Users, Lists, Items >> Admin – Users tab: visar användare + pagination
+- Location: tests\admin-tabs.spec.ts:39:3
 
 # Error details
 
 ```
-Test timeout of 30000ms exceeded.
-```
+Error: expect(locator).toBeVisible() failed
+
+Locator: locator('text=Admin – dashboard')
+Expected: visible
+Timeout: 15000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" locator('text=Admin – dashboard') with timeout 15000ms
+  - waiting for locator('text=Admin – dashboard')
 
 ```
-Error: page.waitForResponse: Test timeout of 30000ms exceeded.
-```
-
-# Page snapshot
 
 ```yaml
-- generic [ref=e3]:
-  - banner [ref=e4]:
-    - generic [ref=e5]: A
-  - generic [ref=e8]:
-    - heading "Admin – dashboard" [level=1] [ref=e9]
-    - generic [ref=e10]:
-      - generic [ref=e11]:
-        - generic [ref=e12]: Användare
-        - generic [ref=e13]: "78"
-      - generic [ref=e14]:
-        - generic [ref=e15]: Listor
-        - generic [ref=e16]: "108"
-      - generic [ref=e17]:
-        - generic [ref=e18]: Varor
-        - generic [ref=e19]: "139"
-    - generic [ref=e20]:
-      - button "Översikt Statistik och snabbåtgärder" [ref=e21]:
-        - generic [ref=e22]: Översikt
-        - generic [ref=e23]: Statistik och snabbåtgärder
-      - button "Användare Se alla användare" [ref=e24]:
-        - generic [ref=e25]: Användare
-        - generic [ref=e26]: Se alla användare
-      - button "Alla listor Se alla listor i systemet" [ref=e27]:
-        - generic [ref=e28]: Alla listor
-        - generic [ref=e29]: Se alla listor i systemet
-      - button "Alla varor Se de senaste varorna" [ref=e30]:
-        - generic [ref=e31]: Alla varor
-        - generic [ref=e32]: Se de senaste varorna
-    - generic [ref=e33]:
-      - heading "Senaste händelser" [level=2] [ref=e34]
-      - generic [ref=e35]:
-        - generic [ref=e36]:
-          - generic [ref=e37]:
-            - generic [ref=e38]: Pagination vara 15
-            - generic [ref=e39]: Ny vara · av user-pagination-1796030571913
-          - generic [ref=e40]: 2026-11-30 09:22:52
-        - generic [ref=e41]:
-          - generic [ref=e42]:
-            - generic [ref=e43]: Pagination vara 14
-            - generic [ref=e44]: Ny vara · av user-pagination-1796030571913
-          - generic [ref=e45]: 2026-11-30 09:22:52
-        - generic [ref=e46]:
-          - generic [ref=e47]:
-            - generic [ref=e48]: Pagination vara 15
-            - generic [ref=e49]: Ny vara · av user-pagination-1796030571933
-          - generic [ref=e50]: 2026-11-30 09:22:52
-        - generic [ref=e51]:
-          - generic [ref=e52]:
-            - generic [ref=e53]: Pagination vara 13
-            - generic [ref=e54]: Ny vara · av user-pagination-1796030571913
-          - generic [ref=e55]: 2026-11-30 09:22:52
-        - generic [ref=e56]:
-          - generic [ref=e57]:
-            - generic [ref=e58]: Pagination vara 14
-            - generic [ref=e59]: Ny vara · av user-pagination-1796030571933
-          - generic [ref=e60]: 2026-11-30 09:22:52
-        - generic [ref=e61]:
-          - generic [ref=e62]:
-            - generic [ref=e63]: Pagination vara 12
-            - generic [ref=e64]: Ny vara · av user-pagination-1796030571913
-          - generic [ref=e65]: 2026-11-30 09:22:52
-        - generic [ref=e66]:
-          - generic [ref=e67]:
-            - generic [ref=e68]: Pagination vara 13
-            - generic [ref=e69]: Ny vara · av user-pagination-1796030571933
-          - generic [ref=e70]: 2026-11-30 09:22:52
-        - generic [ref=e71]:
-          - generic [ref=e72]:
-            - generic [ref=e73]: Pagination vara 11
-            - generic [ref=e74]: Ny vara · av user-pagination-1796030571913
-          - generic [ref=e75]: 2026-11-30 09:22:52
-        - generic [ref=e76]:
-          - generic [ref=e77]:
-            - generic [ref=e78]: Pagination vara 12
-            - generic [ref=e79]: Ny vara · av user-pagination-1796030571933
-          - generic [ref=e80]: 2026-11-30 09:22:52
-        - generic [ref=e81]:
-          - generic [ref=e82]:
-            - generic [ref=e83]: Pagination vara 11
-            - generic [ref=e84]: Ny vara · av user-pagination-1796030571933
-          - generic [ref=e85]: 2026-11-30 09:22:52
-      - generic [ref=e86]:
-        - button "← Föregående" [disabled] [ref=e87]
-        - generic [ref=e88]: Sida 1 av 33
-        - button "Nästa →" [ref=e89]
+- heading "The List" [level=1]
+- paragraph: Den enkla listan för dig och din familj
+- button "Skapa konto"
+- button "Jag har redan ett konto"
 ```
 
 # Test source
@@ -145,9 +68,9 @@ Error: page.waitForResponse: Test timeout of 30000ms exceeded.
   31  |     await page.fill('input[placeholder="Användarnamn"]', ADMIN_USERNAME);
   32  |     await page.fill('input[placeholder="Lösenord"]', ADMIN_PASSWORD);
   33  |     await page.click('button[type="submit"]');
-  34  |     await expect(page.locator('text=Admin – dashboard')).toBeVisible({ timeout: 15000 });
-> 35  |     await page.waitForResponse(r => r.url().includes('/api/admin/stats') && r.status() === 200);
-      |                ^ Error: page.waitForResponse: Test timeout of 30000ms exceeded.
+> 34  |     await expect(page.locator('text=Admin – dashboard')).toBeVisible({ timeout: 15000 });
+      |                                                          ^ Error: expect(locator).toBeVisible() failed
+  35  |     await page.waitForResponse(r => r.url().includes('/api/admin/stats') && r.status() === 200);
   36  |     await page.waitForTimeout(1000);
   37  |   }
   38  | 
@@ -247,5 +170,4 @@ Error: page.waitForResponse: Test timeout of 30000ms exceeded.
   132 |     expect(data1.pagination.page).toBe(1);
   133 |     const firstList = data1.lists[0];
   134 |     expect(firstList.name).toBeDefined();
-  135 |     expect(firstList.owner_name).toBeDefined();
 ```
