@@ -107,7 +107,10 @@ export function ItemsView({ token, list, onBack, user, darkMode, onToggleDark, o
                 <div className="absolute right-0 mt-2 w-48 bg-[#17171e] border border-[#2a2a2e] rounded-xl shadow-lg overflow-hidden z-50">
                   <div className="px-4 py-3 border-b border-[#2a2a2e]">
                     <p className="font-semibold text-white text-sm">{user?.username}</p>
-                    <p className="text-xs text-slate-400">{user?.email}</p>
+                    <p className="text-xs text-slate-300 flex items-center gap-1">
+                      <span className="font-medium">Email:</span>
+                      <span>{user?.email}</span>
+                    </p>
                   </div>
                   <label className="flex items-center gap-3 cursor-pointer select-none px-4 py-3" onClick={() => toggleDarkMode()}>
                     <span className="text-xs font-medium text-slate-400">Mörkt läge</span>
@@ -258,6 +261,14 @@ export function ItemsView({ token, list, onBack, user, darkMode, onToggleDark, o
           <div className="text-center py-8 text-slate-400">Laddar varor...</div>
         )}
       </main>
+
+      {/* Fixed footer - Add item form at bottom */}
+      <div className="fixed inset-x-0 bottom-0 w-full border-t border-[#2a2a2e] bg-[#0a0a0a] pb-[calc(20px+env(safe-area-inset-bottom))] pt-4 px-4 md:relative md:mx-auto md:mt-4 md:rounded-2xl md:shadow-xl md:border md:border-[#2a2a2e] md:pb-4 md:inset-x-auto md:static md:w-full md:max-w-[700px]">
+        <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); addItem(list!.id, newItemName); setNewItemName(''); }}>
+          <button type="submit" className="text-indigo-400 font-bold text-xl shrink-0">+</button>
+          <input value={newItemName} onChange={(e) => setNewItemName(e.target.value)} onKeyPress={(e) => { if (e.key === 'Enter') addItem(list!.id, newItemName); setNewItemName(''); }} placeholder="Lägg till en vara..." className="flex-1 bg-transparent text-white text-base outline-none" />
+        </form>
+      </div>
     </div>
   );
 }

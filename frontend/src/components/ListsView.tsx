@@ -87,7 +87,10 @@ export function ListsView({ token, onSelectList, user, darkMode, onToggleDark, o
                 <div className="absolute right-0 mt-2 w-48 bg-[#17171e] border border-[#2a2a2e] rounded-xl shadow-lg overflow-hidden z-50">
                   <div className="px-4 py-3 border-b border-[#2a2a2e]">
                     <p className="font-semibold text-white text-sm">{user?.username}</p>
-                    <p className="text-xs text-slate-400">{user?.email}</p>
+                    <p className="text-xs text-slate-300 flex items-center gap-1">
+                      <span className="font-medium">Email:</span>
+                      <span>{user?.email}</span>
+                    </p>
                   </div>
                   <label className="flex items-center gap-3 cursor-pointer select-none px-4 py-3" onClick={() => toggleDarkMode()}>
                     <span className="text-xs font-medium text-slate-400">Mörkt läge</span>
@@ -113,33 +116,12 @@ export function ListsView({ token, onSelectList, user, darkMode, onToggleDark, o
 
       {/* Main content */}
       <main className="flex-1 w-full py-6 px-4">
-        {/* Create list form */}
-        <form className="mb-6" onSubmit={(e) => { e.preventDefault(); createList(newListName); setNewListName(''); }}>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              placeholder="Ny lista"
-              value={newListName}
-              onChange={(e) => setNewListName(e.target.value)}
-              onKeyDown={handleCreateList}
-              className="flex-1 p-3 px-4 text-sm border border-[#3a3a3e] rounded-xl outline-none bg-[#17171e] text-white min-h-[44px] focus:border-indigo-500 transition-colors duration-150"
-            />
-            <button
-              type="submit"
-              disabled={!newListName.trim()}
-              className="bg-indigo-600 text-white font-semibold border-none rounded-xl cursor-pointer min-h-[44px] px-4 text-sm hover:bg-indigo-700 transition-all duration-150 shadow-md shadow-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Lägg till
-            </button>
-          </div>
-        </form>
-
         {/* Lists */}
         {loading ? (
           <div className="text-center py-8 text-slate-400">Laddar listor...</div>
         ) : lists.length === 0 ? (
           <div className="text-center py-10 text-slate-400 text-sm">
-            Inga listor ännu. Skapa din första lista ovan!
+            Inga listor ännu. Skapa din första lista nedan!
           </div>
         ) : (
           <ul className="space-y-2">
@@ -174,6 +156,14 @@ export function ListsView({ token, onSelectList, user, darkMode, onToggleDark, o
           </ul>
         )}
       </main>
+
+      {/* Fixed footer - Add list form at bottom */}
+      <div className="fixed inset-x-0 bottom-0 w-full border-t border-[#2a2a2e] bg-[#0a0a0a] pb-[calc(20px+env(safe-area-inset-bottom))] pt-4 px-4 md:relative md:mx-auto md:mt-4 md:rounded-2xl md:shadow-xl md:border md:border-[#2a2a2e] md:pb-4 md:inset-x-auto md:static md:w-full md:max-w-[700px]">
+        <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); createList(newListName); setNewListName(''); }}>
+          <button type="submit" className="text-indigo-400 font-bold text-xl shrink-0">+</button>
+          <input value={newListName} onChange={(e) => setNewListName(e.target.value)} onKeyPress={(e) => { if (e.key === 'Enter') createList(newListName); setNewListName(''); }} placeholder="Ny lista" className="flex-1 bg-transparent text-white text-base outline-none" />
+        </form>
+      </div>
     </div>
   );
 }

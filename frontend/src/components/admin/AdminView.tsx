@@ -109,7 +109,10 @@ export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: Adm
                 <div className="absolute right-0 mt-2 w-48 bg-[#17171e] border border-[#2a2a2e] rounded-xl shadow-lg overflow-hidden z-50">
                   <div className="px-4 py-3 border-b border-[#2a2a2e]">
                     <p className="font-semibold text-white text-sm">{user?.username}</p>
-                    <p className="text-xs text-slate-400">{user?.email}</p>
+                    <p className="text-xs text-slate-300 flex items-center gap-1">
+                      <span className="font-medium">Email:</span>
+                      <span>{user?.email}</span>
+                    </p>
                   </div>
                   <label className="flex items-center gap-3 cursor-pointer select-none px-4 py-3" onClick={() => toggleDarkMode()}>
                     <span className="text-xs font-medium text-slate-400">Mörkt läge</span>

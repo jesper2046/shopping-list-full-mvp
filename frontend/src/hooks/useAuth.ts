@@ -8,20 +8,26 @@ export function useAuth() {
   const [view, setView] = useState<'landing' | 'login' | 'register' | 'lists' | 'items' | 'admin'>('landing');
 
   useEffect(() => {
+    let mounted = true;
     if (token && !user) {
       apiMe()
         .then((data) => {
-          setUser(data.user);
-          if (data.user.username === 'admin') setView('admin');
-          else setView('lists');
+          if (mounted) {
+            setUser(data.user);
+            if (data.user.username === 'admin') setView('admin');
+            else setView('lists');
+          }
         })
         .catch(() => {
-          localStorage.removeItem('token');
-          setToken(null);
-          setView('landing');
+          if (mounted) {
+            localStorage.removeItem('token');
+            setToken(null);
+            setView('landing');
+          }
         });
     }
-  }, [token, user]);
+    return () => { mounted = false; };
+  }, [token]);
 
   const login = useCallback(async (username: string, password: string): Promise<User | null> => {
     const data = await apiLogin(username, password);
