@@ -51,7 +51,7 @@ export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: Adm
     } else if (activeTab === 'items') {
       loadItems(itemsPagination?.page || 1);
     }
-  }, [activeTab, recentPagination, usersPagination, listsPagination, itemsPagination]);
+  }, [activeTab]);
 
   const handleLogout = () => {
     logout();
