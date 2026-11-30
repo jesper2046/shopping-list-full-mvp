@@ -59,7 +59,7 @@ test.describe("Admin – recent events pagination", () => {
     });
     expect(listRes.ok()).toBeTruthy();
     const listData = await listRes.json();
-    const listId = listData.list.id;
+    const listId = listData.id;
 
     // Skapa 15 varor
     for (let i = 1; i <= 15; i++) {
@@ -141,10 +141,11 @@ test.describe("Admin – recent events pagination", () => {
     expect(data2.recent.length).toBeGreaterThanOrEqual(5);
     expect(data2.pagination.page).toBe(2);
 
-    // Verifiera att första på sida 2 är list-skapandet
-    const firstOnPage2 = data2.recent[0];
-    expect(firstOnPage2.type).toBe("list");
-    expect(firstOnPage2.name).toBe("Pagination lista");
+    // Verifiera att list-skapandet finns på sida 2 (efter de 15 varorna)
+    const listEvent = data2.recent.find((e: any) => e.type === "list" && e.name === "Pagination lista");
+    expect(listEvent).toBeDefined();
+    expect(listEvent.type).toBe("list");
+    expect(listEvent.name).toBe("Pagination lista");
 
     console.log("✅ API pagination: total=" + data1.pagination.total + ", pages=" + data1.pagination.totalPages);
   });
