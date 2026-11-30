@@ -6,9 +6,10 @@ interface LayoutProps {
   darkMode: boolean;
   onToggleDark: () => void;
   onLogout: () => void;
+  children: React.ReactNode;
 }
 
-export function Layout({ user, darkMode, onToggleDark, onLogout }: LayoutProps) {
+export function Layout({ user, darkMode, onToggleDark, onLogout, children }: LayoutProps) {
   const [showMenu, setShowMenu] = useState(false);
 
   return (
@@ -72,6 +73,10 @@ export function Layout({ user, darkMode, onToggleDark, onLogout }: LayoutProps) 
           </div>
         </div>
       </header>
+
+      <main className="pt-16 pb-20 px-4">
+        {children}
+      </main>
 
       {/* Close menu on outside click */}
       <div

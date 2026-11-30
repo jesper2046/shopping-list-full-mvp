@@ -1,0 +1,61 @@
+import { useState, useCallback } from 'react';
+import { getItems, addItem as apiAddItem, updateItem as apiUpdateItem, deleteItem as apiDeleteItem } from '../api/lists';
+import type { Item } from '../types';
+
+interface UseItemsReturn {
+  items: Item[];
+  loading: boolean;
+  loadItems: (listId: number) => Promise<void>;
+  addItem: (listId: number, name: string) => Promise<void>;
+  toggleItem: (listId: number, itemId: number, completed: 0 | 1) => Promise<void>;
+  toggleStarred: (listId: number, itemId: number, starred: 0 | 1) => Promise<void>;
+  deleteItem: (listId: number, itemId: number) => Promise<void>;
+}
+
+export function useItems(token: string | null): UseItemsReturn {
+  const [items, setItems] = useState<Item[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const loadItems = useCallback(async (listId: number) => {
+    if (!token) return;
+    setLoading(true);
+    try {
+      const data = await getItems(listId);
+      setItems(data.items || []);
+    } finally {
+      setLoading(false);
+    }
+  }, [token]);
+
+  const addItem = useCallback(async (listId: number, name: string) => {
+    if (!token || !name.trim()) return;
+    const data = await apiAddItem(listId, name.trim());
+    setItems((prev) => [data.item, ...prev]);
+  }, [token]);
+
+  const updateItem = useCallback(async (listId: number, itemId: number, data: { completed?: 0 | 1; starred?: 0 | 1 }) => {
+    if (!token) return;
+    await apiUpdateItem(listId, itemId, data);
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === itemId ? { ...item, ...data } : item
+      )
+    );
+  }, [token]);
+
+  const toggleItem = useCallback(async (listId: number, itemId: number, completed: 0 | 1) => {
+    await updateItem(listId, itemId, { completed });
+  }, [updateItem]);
+
+  const toggleStarred = useCallback(async (listId: number, itemId: number, starred: 0 | 1) => {
+    await updateItem(listId, itemId, { starred });
+  }, [updateItem]);
+
+  const deleteItem = useCallback(async (listId: number, itemId: number) => {
+    if (!token) return;
+    await apiDeleteItem(listId, itemId);
+    setItems((prev) => prev.filter((item) => item.id !== itemId));
+  }, [token]);
+
+  return { items, loading, loadItems, addItem, toggleItem, toggleStarred, deleteItem };
+}

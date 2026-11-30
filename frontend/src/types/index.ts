@@ -85,3 +85,5 @@ export interface AdminItem {
   starred: 0 | 1;
   created_at: string;
 }
+
+export type AdminTab = 'stats' | 'users' | 'lists' | 'items';
