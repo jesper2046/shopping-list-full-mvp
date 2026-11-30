@@ -38,18 +38,22 @@ export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: Adm
   const { logout } = useAuth();
   const { toggleDarkMode } = useDarkMode();
   const [activeTab, setActiveTab] = useState<AdminTab>('stats');
+  const [loadedTabs, setLoadedTabs] = useState<Set<AdminTab>>(new Set());
   const [showUserMenu, setShowUserMenu] = useState(false);
 
   useEffect(() => {
-    if (activeTab === 'stats') {
-      loadStats();
-      loadRecent(recentPagination?.page || 1);
-    } else if (activeTab === 'users') {
-      loadUsers(usersPagination?.page || 1);
-    } else if (activeTab === 'lists') {
-      loadLists(listsPagination?.page || 1);
-    } else if (activeTab === 'items') {
-      loadItems(itemsPagination?.page || 1);
+    if (!loadedTabs.has(activeTab)) {
+      setLoadedTabs(prev => new Set(prev).add(activeTab));
+      if (activeTab === 'stats') {
+        loadStats();
+        loadRecent(1);
+      } else if (activeTab === 'users') {
+        loadUsers(1);
+      } else if (activeTab === 'lists') {
+        loadLists(1);
+      } else if (activeTab === 'items') {
+        loadItems(1);
+      }
     }
   }, [activeTab]);
 
