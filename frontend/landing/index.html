@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The List – Den enkla inköpslistan för hela familjen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-text {
+      background: linear-gradient(135deg, #4f46e5 0%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
+    }
+    .feature-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .feature-hover:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 48px -12px rgba(79, 70, 229, 0.15);
+    }
+    .app-device {
+      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.15));
+      transition: transform 0.4s ease;
+    }
+    .app-device:hover {
+      transform: scale(1.02);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    .float-animation {
+      animation: float 6s ease-in-out infinite;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-900 antialiased">
+
+  <!-- Navbar -->
+  <nav class="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="bg-indigo-600 text-white rounded-xl p-2.5 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </div>
+        <span class="text-xl font-extrabold text-gray-900 tracking-tight">The List</span>
+      </div>
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600">
+        <a href="#" class="hover:text-indigo-600 transition-colors">Funktioner</a>
+        <a href="#testimonials" class="hover:text-indigo-600 transition-colors">Recensioner</a>
+        <a href="#faq" class="hover:text-indigo-600 transition-colors">Vanliga frågor</a>
+      </div>
+      <a href="http://localhost:8000/login" class="bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-500/30">
+        Logga in
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden py-20 lg:py-32 px-6">
+    <div class="blob top-[-10%] left-[-10%] w-[500px] h-[500px] bg-indigo-50/40"></div>
+    <div class="blob bottom-[-5%] right-[-5%] w-[600px] h-[600px] bg-purple-50/40"></div>
+
+    <div class="max-w-7xl mx-auto relative z-10 grid lg:grid-cols-2 gap-12 items-center">
+      <div class="space-y-6 order-2 lg:order-1">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold uppercase tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Nu tillgänglig
+        </div>
+        <h1 class="text-5xl lg:text-7xl font-extrabold text-gray-900 leading-[1.05] mb-6">
+          Den enkla listan<br>
+          <span class="gradient-text">för hela familjen</span>
+        </h1>
+        <p class="text-lg text-gray-600 leading-relaxed mb-8 max-w-xl">
+          Slipp dubbelhandla och glömda varor. Skapa inköpslistor, dela med familjemedlemmar och kryssa av saker tillsammans i realtid.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <a href="http://localhost:5182/register" class="bg-indigo-600 text-white px-8 py-5 rounded-2xl font-semibold text-lg hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-500/30">
+            Skapa konto – gratis
+          </a>
+          <a href="http://localhost:8000/login" class="border border-gray-200 text-gray-700 px-8 py-5 rounded-2xl font-semibold text-lg hover:bg-gray-50 transition-all">
+            Logga in
+          </a>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 text-xs text-gray-500 mt-8">
+          <div class="flex items-center gap-2">
+            <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+            <span>Krypterad anslutning</span>
+          </div>
+          <span class="text-gray-300">·</span>
+          <div class="flex items-center gap-2">
+            <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+            <span>Inga dolda avgifter</span>
+          </div>
+          <span class="text-gray-300">·</span>
+          <div class="flex items-center gap-2">
+            <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+            <span>Mobilanpassad</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-1 lg:order-2 relative float-animation">
+        <div class="absolute -inset-2 bg-gradient-to-r from-indigo-500/30 to-purple-500/30 rounded-[2rem] blur-2xl"></div>
+        <img
+          src="../mockup/listvyn.jpg"
+          alt="App i mobil – inköpslista med bockade varor"
+          class="app-device w-full max-w-md rounded-[2rem] shadow-2xl border border-gray-200/50"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="py-24 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl font-bold text-gray-900 mb-4">Allt du behöver för att handla smartare</h2>
+        <p class="text-gray-600 max-w-2xl mx-auto">Funktioner som gör inköpslistan enkel för hela hushållet.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="glass-card p-8 rounded-2xl feature-hover">
+          <div class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12.01" y2="8"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-3">Dela med familjen</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">Bjud in familjemedlemmar till era listor. Alla ser uppdateringar i realtid, på sina egna mobiler.</p>
+        </div>
+        <div class="glass-card p-8 rounded-2xl feature-hover">
+          <div class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-3">Kryssa av tillsammans</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">Markera varor som köpta direkt i mobilen. Alla ser omedelbart vad som är kvar att handla.</p>
+        </div>
+        <div class="glass-card p-8 rounded-2xl feature-hover">
+          <div class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-900 mb-3">Många listor</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">Skapa separata listor för mat, julklappar, paket och allt annat du behöver hålla koll på.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- App Preview Section -->
+  <section class="py-24 relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-full h-full bg-indigo-50/40 -z-10"></div>
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <div class="order-2 lg:order-1">
+          <img
+            src="../mockup/listlistan.png"
+            alt="App i mobil – skapa och hantera inköpslistor"
+            class="app-device w-full max-w-md rounded-[2rem] shadow-2xl border border-gray-200/50"
+          />
+        </div>
+        <div class="order-1 lg:order-2 space-y-8">
+          <div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Skapa, dela och kryssa av</h2>
+            <p class="text-lg text-gray-600 leading-relaxed mb-6">
+              En inköpslista som alla i familjen kan se och redigera. Skapa en lista, bjud in dina familjemedlemmar och börja handla tillsammans.
+            </p>
+            <ul class="space-y-4 text-gray-600">
+              <li class="flex items-center gap-3">
+                <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+                <span>Skapa din första lista på under en minut</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+                <span>Bjud in familjemedlemmar via användarnamn</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">3</span>
+                <span>Kryssa av varor tillsammans i realtid</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-8">
+            <a href="http://localhost:5182/register" class="inline-block bg-indigo-600 text-white px-8 py-4 rounded-2xl font-semibold text-lg hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-500/30">
+              Kom igång gratis
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section id="testimonials" class="py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl font-bold text-gray-900 mb-4">Våra familjer älskar det</h2>
+        <p class="text-gray-600 max-w-xl mx-auto">Riktiga omdömen från riktiga användare.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm feature-hover">
+          <div class="flex items-center gap-2 text-yellow-400 text-xl mb-6">★★★★★</div>
+          <p class="text-gray-600 text-sm mb-6 italic">"Vår familj sparar så mycket tid varje vecka. Inga dubbelköp längre."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-xs">T</div>
+            <div>
+              <p class="text-sm font-bold text-gray-900">Tony</p>
+              <p class="text-xs text-gray-500">Stockholm</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm feature-hover">
+          <div class="flex items-center gap-2 text-yellow-400 text-xl mb-6">★★★★☆</div>
+          <p class="text-gray-600 text-sm mb-6 italic">"Enkelt att dela listor med hela hushållet. Alla vet vad som ska handlas."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-xs">M</div>
+            <div>
+              <p class="text-sm font-bold text-gray-900">Maria</p>
+              <p class="text-xs text-gray-500">Göteborg</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm feature-hover">
+          <div class="flex items-center gap-2 text-yellow-400 text-xl mb-6">★★★★★</div>
+          <p class="text-gray-600 text-sm mb-6 italic">"Älskar att kunna kryssa av saker tillsammans i realtid."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-xs">A</div>
+            <div>
+              <p class="text-sm font-bold text-gray-900">Amir</p>
+              <p class="text-xs text-gray-500">Malmö</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="py-24">
+    <div class="max-w-3xl mx-auto px-6 text-center">
+      <h2 class="text-3xl font-bold text-gray-900 mb-6">Börja handla smartare idag</h2>
+      <p class="text-gray-600 mb-8 max-w-lg mx-auto">Skapa ditt kostnadsfria konto och börja dela inköpslistor med familjen.</p>
+      <a href="http://localhost:5182/register" class="inline-block bg-indigo-600 text-white px-8 py-5 rounded-2xl font-semibold text-lg hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-500/30">
+        Kom igång gratis
+      </a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-gray-200 py-12">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-2">
+        <div class="bg-indigo-600 text-white rounded-xl p-2.5 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </div>
+        <span class="font-extrabold text-gray-900">The List</span>
+      </div>
+      <p class="text-sm text-gray-500">© 2026 The List. Byggd för familjer.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

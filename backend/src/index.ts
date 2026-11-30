@@ -16,7 +16,7 @@ declare module 'express-serve-static-core' {
 }
 
 const app = express();
-const PORT = Number(process.env.PORT) || 8000;
+const PORT = Number(process.env.PORT) || 8001;
 
 const pool = new Pool({
   host: process.env.DB_HOST || 'localhost',
@@ -173,6 +173,7 @@ async function init() {
       'INSERT INTO sessions (token, user_id, expires_at) VALUES ($1, $2, $3)',
       [token, row.id, expiresAt]
     );
+    await query('UPDATE users SET last_login = NOW() WHERE id = $1', [row.id]);
     res.json({ token, user: { id: row.id, username: row.username } });
   });
 
@@ -382,8 +383,179 @@ async function init() {
     return rows.length > 0;
   }
 
+  // === Admin endpoints ===
+  async function isAdmin(req: any, res: any, next: any) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+    const token = authHeader.substring(7);
+    const rows: any[] = await query(
+      'SELECT u.id, u.username FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = $1 AND s.expires_at > NOW()',
+      [token]
+    );
+    if (rows.length === 0) {
+      return res.status(401).json({ error: 'Invalid or expired token' });
+    }
+    if (rows[0].username !== 'admin') {
+      return res.status(403).json({ error: 'Admin access required' });
+    }
+    req.userId = rows[0].id;
+    next();
+  }
+
+  app.get('/api/admin/users', isAdmin, async (_req: any, res: any) => {
+    const page = Math.max(1, Number(_req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(_req.query.limit) || 10));
+    const offset = (page - 1) * limit;
+
+    const countRows: any[] = await query('SELECT COUNT(*) as c FROM users');
+    const total = Number(countRows[0].c);
+
+    const rows: any[] = await query(
+      'SELECT u.id, u.username, u.email, u.full_name, u.last_login, u.created_at FROM users u ORDER BY u.created_at DESC LIMIT $1 OFFSET $2',
+      [limit, offset]
+    );
+    res.json({
+      users: rows.map((r: any) => ({
+        id: r.id,
+        username: r.username,
+        email: r.email,
+        full_name: r.full_name,
+        last_login: r.last_login,
+        created_at: r.created_at
+      })),
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
+  });
+
+  app.get('/api/admin/users/:id/lists', isAdmin, async (req: any, res: any) => {
+    const userId = Number(req.params.id);
+    const rows: any[] = await query(
+      `SELECT l.id, l.name, l.created_at,
+             (SELECT COUNT(*) FROM list_items li WHERE li.list_id = l.id) as item_count
+      FROM lists l WHERE l.owner_id = $1 ORDER BY l.created_at DESC`,
+      [userId]
+    );
+    res.json({ lists: rows });
+  });
+
+  // Admin dashboard: statistik
+  app.get('/api/admin/stats', isAdmin, async (_req: any, res: any) => {
+    const userCount: any[] = await query('SELECT COUNT(*) as c FROM users');
+    const listCount: any[] = await query('SELECT COUNT(*) as c FROM lists');
+    const itemCount: any[] = await query('SELECT COUNT(*) as c FROM list_items');
+    res.json({
+      user_count: Number(userCount[0].c),
+      list_count: Number(listCount[0].c),
+      item_count: Number(itemCount[0].c),
+    });
+  });
+
+  // Admin dashboard: alla listor med ägare (paginering)
+  app.get('/api/admin/lists', isAdmin, async (_req: any, res: any) => {
+    const page = Math.max(1, Number(_req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(_req.query.limit) || 10));
+    const offset = (page - 1) * limit;
+
+    const countRows: any[] = await query('SELECT COUNT(*) as c FROM lists');
+    const total = Number(countRows[0].c);
+
+    const rows: any[] = await query(
+      `SELECT l.id, l.name, l.created_at,
+             (SELECT COUNT(*) FROM list_items li WHERE li.list_id = l.id) as item_count,
+             u.username as owner_name
+      FROM lists l
+      JOIN users u ON u.id = l.owner_id
+      ORDER BY l.created_at DESC
+      LIMIT $1 OFFSET $2`,
+      [limit, offset]
+    );
+    res.json({
+      lists: rows,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
+  });
+
+  // Admin dashboard: alla varor (senaste, paginerat)
+  app.get('/api/admin/items', isAdmin, async (_req: any, res: any) => {
+    const page = Math.max(1, Number(_req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(_req.query.limit) || 10));
+    const offset = (page - 1) * limit;
+
+    const countRows: any[] = await query('SELECT COUNT(*) as c FROM list_items');
+    const total = Number(countRows[0].c);
+
+    const rows: any[] = await query(
+      `SELECT li.id, li.name, li.completed, li.starred, li.created_at,
+             l.name as list_name,
+             u.username as owner_name
+      FROM list_items li
+      JOIN lists l ON l.id = li.list_id
+      JOIN users u ON u.id = l.owner_id
+      ORDER BY li.created_at DESC LIMIT $1 OFFSET $2`,
+      [limit, offset]
+    );
+    res.json({
+      items: rows,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
+  });
+
+  // Admin dashboard: senaste händelser oavsett tabell (användare, listor, varor, paginerat)
+  app.get('/api/admin/recent', isAdmin, async (_req: any, res: any) => {
+    const page = Math.max(1, Number(_req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(_req.query.limit) || 10));
+    const offset = (page - 1) * limit;
+
+    const users: any[] = await query(
+      `SELECT id, username as name, 'user' as type, created_at,
+             username as owner_name
+      FROM users`
+    );
+    const lists: any[] = await query(
+      `SELECT l.id, l.name as name, 'list' as type, l.created_at,
+             u.username as owner_name
+      FROM lists l
+      JOIN users u ON u.id = l.owner_id`
+    );
+    const items: any[] = await query(
+      `SELECT li.id, li.name as name, 'item' as type, li.created_at,
+             u.username as owner_name
+      FROM list_items li
+      JOIN lists l ON l.id = li.list_id
+      JOIN users u ON u.id = l.owner_id`
+    );
+
+    const all = [...users, ...lists, ...items]
+      .sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    const total = all.length;
+    const paginated = all.slice(offset, offset + limit);
+
+    res.json({
+      recent: paginated,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
+  });
+
   const frontendDist = path.join(__dirname, '..', '..', 'frontend', 'dist');
   app.use(express.static(frontendDist));
+
+  // Mockup-bilder som används av den separata landningssidan
+  const mockupDir = path.join(__dirname, '..', '..', 'frontend', 'mockup');
+  app.use('/mockup', express.static(mockupDir));
+
+  // Landningssidan serveras separat från React-appen (kommer att ligga i egen S3-mapp senare)
+  const landingDir = path.join(__dirname, '..', '..', 'frontend', 'landing');
+  app.get('/landing', (_req: any, res: any) => {
+    res.sendFile(path.join(landingDir, 'index.html'));
+  });
+
   app.get('*', (req: any, res: any) => {
     res.sendFile(path.join(frontendDist, 'index.html'));
   });
