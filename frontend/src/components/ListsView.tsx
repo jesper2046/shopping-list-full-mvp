@@ -2,6 +2,7 @@ import { useState, KeyboardEvent } from 'react';
 import { useLists } from '../hooks/useLists';
 import { useAuth } from '../hooks/useAuth';
 import { useDarkMode } from '../hooks/useDarkMode';
+import { AddItemFooter } from './AddItemFooter';
 import type { List } from '../types';
 
 interface ListsViewProps {
@@ -157,13 +158,13 @@ export function ListsView({ token, onSelectList, user, darkMode, onToggleDark, o
         )}
       </main>
 
-      {/* Fixed footer - Add list form at bottom */}
-      <div className="fixed inset-x-0 bottom-0 w-full border-t border-[#2a2a2e] bg-[#0a0a0a] pb-[calc(20px+env(safe-area-inset-bottom))] pt-4 px-4 md:relative md:mx-auto md:mt-4 md:rounded-2xl md:shadow-xl md:border md:border-[#2a2a2e] md:pb-4 md:inset-x-auto md:static md:w-full md:max-w-[700px]">
-        <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); createList(newListName); setNewListName(''); }}>
-          <button type="submit" className="text-indigo-400 font-bold text-xl shrink-0">+</button>
-          <input value={newListName} onChange={(e) => setNewListName(e.target.value)} onKeyPress={(e) => { if (e.key === 'Enter') createList(newListName); setNewListName(''); }} placeholder="Ny lista" className="flex-1 bg-transparent text-white text-base outline-none" />
-        </form>
-      </div>
+      <AddItemFooter
+        placeholder="Ny lista"
+        value={newListName}
+        onChange={(e) => setNewListName(e.target.value)}
+        onSubmit={(e) => { e.preventDefault(); createList(newListName); setNewListName(''); }}
+        onKeyPress={(e) => { if (e.key === 'Enter') createList(newListName); setNewListName(''); }}
+      />
     </div>
   );
 }
