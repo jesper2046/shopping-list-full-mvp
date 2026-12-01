@@ -79,6 +79,10 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
                 </div>
               )}
             </div>
+            {/* Full name next to avatar */}
+            {user?.full_name && (
+              <span className="font-bold text-white text-sm ml-2">{user.full_name}</span>
+            )}
           </div>
           <div className="flex items-center gap-3">
             {/* Empty - user menu moved to left */}
