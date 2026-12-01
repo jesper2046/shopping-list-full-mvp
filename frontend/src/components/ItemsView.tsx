@@ -31,21 +31,22 @@ export function ItemsView({ list, onBack, onLogout }: ItemsViewProps) {
     <div className="min-h-[100dvh] w-full flex flex-col items-center pt-0 pb-[calc(20px+env(safe-area-inset-bottom))] px-4 bg-[#0a0a0a] text-white font-sans antialiased md:max-w-[700px] md:mx-auto md:px-6 md:pb-0">
       {/* Header */}
       <header className="w-full self-stretch px-4 py-4 border-b border-[#2a2a2e]">
-              <div className="w-full">
-                <button
-                  className="flex items-start gap-2 text-indigo-500 font-bold text-lg p-4 min-h-[48px] hover:bg-[#17171e] transition-colors"
-                  onClick={onBack}
-                  aria-label="Tillbaka till listor"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <polyline points="15 18 9 12 15 6" />
-                    </svg>
-                </button>
-                <div className="mt-4 text-left">
-                  <h1 className="mb-0 mt-0 text-3xl font-bold text-indigo-400 tracking-tight leading-none">
-                    {list?.name}
-                  </h1>
+              <div className="w-full flex flex-col gap-1">
+                <div className="flex items-start gap-2">
+                  <button
+                    className="flex items-start gap-2 text-indigo-500 font-bold text-lg p-4 min-h-[48px] hover:bg-[#17171e] transition-colors"
+                    onClick={onBack}
+                    aria-label="Tillbaka till listor"
+                  >
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <polyline points="15 18 9 12 15 6" />
+                      </svg>
+                  </button>
+                  <span className="text-slate-400 font-medium text-sm mt-2">Listor</span>
                 </div>
+                <h1 className="mb-0 mt-0 text-3xl font-bold text-indigo-400 tracking-tight leading-none">
+                  {list?.name}
+                </h1>
               </div>
             </header>
 

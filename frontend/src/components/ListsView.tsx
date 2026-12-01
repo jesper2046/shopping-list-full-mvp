@@ -1,4 +1,4 @@
-import { useState, KeyboardEvent } from 'react';
+import { useState, KeyboardEvent, useEffect, useRef } from 'react';
 import { useLists } from '../hooks/useLists';
 import { useAuth } from '../hooks/AuthContext';
 import { AddItemFooter } from './AddItemFooter';
@@ -29,6 +29,17 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
   const [newListName, setNewListName] = useState('');
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; listId: number | null }>({ isOpen: false, listId: null });
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setShowUserMenu(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleCreateList = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -68,13 +79,16 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
                 onClick={(e) => { e.stopPropagation(); setShowUserMenu(!showUserMenu); }}
                 aria-label="Användarmeny"
               >
-                <div className="w-[14px] h-[14px] rounded-full bg-[#6B0043] flex items-center justify-center text-white font-normal text-[7px]">
+                <div className="w-[28px] h-[28px] rounded-full bg-[#6B0043] flex items-center justify-center text-white font-normal text-[14px]">
                   {getInitials(user?.full_name, user?.username)}
                 </div>
               </button>
 
               {showUserMenu && (
-                <div className="absolute left-0 mt-2 w-48 bg-[#17171e] border border-[#2a2a2e] rounded-xl shadow-lg overflow-hidden z-50">
+                <div
+                  ref={userMenuRef}
+                  className="absolute left-0 mt-2 w-48 bg-[#17171e] border border-[#2a2a2e] rounded-xl shadow-lg overflow-hidden z-50"
+                >
                   <div className="px-4 py-3 border-b border-[#2a2a2e]">
                     <p className="font-semibold text-white text-sm">{user?.username}</p>
                     <p className="text-xs text-slate-300 flex items-center gap-1">
@@ -82,7 +96,14 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
                       <span>{user?.email}</span>
                     </p>
                   </div>
-                  <button className="w-full px-4 py-2 text-left text-red-400 font-medium text-sm hover:bg-[#17171e] transition-colors rounded-lg border border-[#2a2a2e] hover:border-red-400 text-center" onClick={handleLogout}>Logga ut</button>
+                  <button className="w-full px-4 py-2 text-left text-red-400 font-medium text-sm hover:bg-red-600/20 hover:text-red-300 transition-colors rounded-lg border border-red-600/50 hover:border-red-400 text-center flex items-center justify-center gap-2" onClick={handleLogout}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            Logga ut
+          </button>
                 </div>
               )}
             </div>
@@ -122,7 +143,7 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
                   <span className="font-medium">{list.name}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-400 text-xs">{list.item_count ?? 0} vara{list.item_count !== 1 ? 'r' : ''}</span>
+                  <span className="text-slate-400 text-xs">{list.item_count ?? 0} {list.item_count === 1 ? 'vara' : 'varor'}</span>
                   <button
                     onClick={(e) => handleDeleteList(e, list.id)}
                     className="p-2 rounded-lg hover:bg-[#2a2a2e] transition-colors text-slate-400 hover:text-red-400"
