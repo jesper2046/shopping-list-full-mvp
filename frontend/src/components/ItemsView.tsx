@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 import { useItems } from '../hooks/useItems';
 import { AddItemFooter } from './AddItemFooter';
 import type { Item } from '../types';
+import { ShareModal } from './ShareModal';
 
 interface ItemsViewProps {
-  list: { id: number; name: string } | null;
+  list: { id: number; name: string; is_owner?: boolean } | null;
   onBack: () => void;
   onLogout: () => void;
 }
@@ -17,6 +18,7 @@ export function ItemsView({ list, onBack, onLogout }: ItemsViewProps) {
   const { items, loading, loadItems, addItem, toggleItem, toggleStarred } = useItems();
   const [newItemName, setNewItemName] = useState('');
   const [showCompleted, setShowCompleted] = useState(true);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     if (list?.id) {
@@ -44,9 +46,25 @@ export function ItemsView({ list, onBack, onLogout }: ItemsViewProps) {
                   </button>
                   <span className="text-slate-400 font-medium text-sm mt-2">Listor</span>
                 </div>
-                <h1 className="mb-0 mt-0 text-3xl font-bold text-indigo-400 tracking-tight leading-none">
-                  {list?.name}
-                </h1>
+                <div className="flex items-start gap-2">
+                  <h1 className="mb-0 mt-0 text-3xl font-bold text-indigo-400 tracking-tight leading-none">
+                    {list?.name}
+                  </h1>
+                  {list?.is_owner && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setShareOpen(true); }}
+                      className="p-1 rounded-lg hover:bg-[#2a2a2e] transition-colors text-slate-400 hover:text-indigo-400"
+                      aria-label="Dela lista"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
               </div>
             </header>
 
@@ -145,6 +163,14 @@ export function ItemsView({ list, onBack, onLogout }: ItemsViewProps) {
               onSubmit={(e) => { e.preventDefault(); addItem(list!.id, newItemName); setNewItemName(''); }}
               onKeyPress={(e) => { if (e.key === 'Enter') { addItem(list!.id, newItemName); setNewItemName(''); } }}
             />
+      {shareOpen && list && (
+        <ShareModal
+          listId={list.id}
+          listName={list.name}
+          isOwner={list.is_owner === true}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
     </div>
   );
 }

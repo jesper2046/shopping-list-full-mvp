@@ -1,5 +1,5 @@
 import { fetchApi } from './client';
-import type { List, Item } from '../types';
+import type { List, Item, Member } from '../types';
 
 export const getLists = () => fetchApi<{ lists: List[] }>('/api/lists');
 
@@ -33,3 +33,17 @@ export const updateItem = (
 
 export const deleteItem = (listId: number, itemId: number) =>
   fetchApi<void>(`/api/lists/${listId}/items/${itemId}`, { method: 'DELETE' });
+
+export const getListMembers = (listId: number) =>
+  fetchApi<{ members: Member[] }>(`/api/lists/${listId}/members`);
+
+export const inviteListMember = (listId: number, username: string) =>
+  fetchApi<{ ok: boolean }>(`/api/lists/${listId}/invite`, {
+    method: 'POST',
+    body: JSON.stringify({ username }),
+  });
+
+export const removeListMember = (listId: number, userId: number) =>
+  fetchApi<{ ok: boolean }>(`/api/lists/${listId}/members/${userId}`, {
+    method: 'DELETE',
+  });

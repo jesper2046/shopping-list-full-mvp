@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/AuthContext';
 import { AddItemFooter } from './AddItemFooter';
 import { ConfirmModal } from './ConfirmModal';
 import type { List, User } from '../types';
+import { ShareModal } from './ShareModal';
 
 interface ListsViewProps {
   token: string | null;
@@ -29,6 +30,7 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
   const [newListName, setNewListName] = useState('');
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; listId: number | null }>({ isOpen: false, listId: null });
+  const [shareList, setShareList] = useState<List | null>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -141,7 +143,21 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
                     <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                   </svg>
                   <span className="font-medium">{list.name}</span>
-                </div>
+                  {list.is_owner && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setShareList(list); }}
+                      className="p-1 rounded-lg hover:bg-[#2a2a2e] transition-colors text-slate-400 hover:text-indigo-400"
+                      aria-label="Dela lista"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      </svg>
+                    </button>
+                  )}
+                  </div>
                 <div className="flex items-center gap-2">
                   <span className="text-slate-400 text-xs">{list.item_count ?? 0} {list.item_count === 1 ? 'vara' : 'varor'}</span>
                   <button
@@ -179,6 +195,14 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
         cancelText="Avbryt"
         variant="danger"
       />
+      {shareList && (
+        <ShareModal
+          listId={shareList.id}
+          listName={shareList.name}
+          isOwner={shareList.is_owner === true}
+          onClose={() => setShareList(null)}
+        />
+      )}
     </div>
   );
 }

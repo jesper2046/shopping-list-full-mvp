@@ -11,7 +11,7 @@ import './index.css';
 
 function AppContent() {
   const { token, user, view, setView, logout } = useAuth();
-  const [selectedList, setSelectedList] = useState<{ id: number; name: string } | null>(null);
+  const [selectedList, setSelectedList] = useState<{ id: number; name: string; is_owner?: boolean } | null>(null);
   const prevViewRef = useRef(view);
 
   // Wrap setView to track previous view
@@ -46,7 +46,7 @@ function AppContent() {
     // View is already set in useAuth.register()
   };
 
-  const handleSelectList = (list: { id: number; name: string }) => {
+  const handleSelectList = (list: { id: number; name: string; is_owner?: boolean }) => {
     setSelectedList(list);
     setViewWrapper('items');
   };

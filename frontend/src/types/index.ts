@@ -7,12 +7,20 @@ export interface User {
   created_at: string;
 }
 
+export interface Member {
+  id: number;
+  username: string;
+  email: string;
+  created_at: string;
+}
+
 export interface List {
   id: number;
   name: string;
   owner_id: number;
   is_owner?: boolean;
   item_count?: number;
+  members?: Member[];
 }
 
 export interface Item {

@@ -358,6 +358,25 @@ async function init() {
     res.json({ members: rows.map((r: any) => ({ id: r.id, username: r.username, email: r.email, created_at: r.created_at })) });
   });
 
+  app.delete('/api/lists/:id/members/:userId', authenticate, async (req: any, res: any) => {
+    const listId = Number(req.params.id);
+    const userId = Number(req.params.userId);
+    if (!(await hasListAccess(listId, req.userId!))) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+    const listRows: any[] = await query('SELECT owner_id FROM lists WHERE id = $1', [listId]);
+    const list = listRows[0];
+    if (!list) return res.status(404).json({ error: 'List not found' });
+    if (list.owner_id !== req.userId!) {
+      return res.status(403).json({ error: 'Only owner can remove members' });
+    }
+    if (userId === req.userId!) {
+      return res.status(400).json({ error: 'Cannot remove yourself' });
+    }
+    await query('DELETE FROM list_members WHERE list_id = $1 AND user_id = $2', [listId, userId]);
+    res.json({ ok: true });
+  });
+
   async function authenticate(req: any, res: any, next: any) {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
