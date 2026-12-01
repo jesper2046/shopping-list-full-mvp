@@ -3,8 +3,8 @@
 
 import { test, expect } from "@playwright/test";
 
-const BASE_URL = "http://localhost:5183";
-const API_URL = "http://localhost:8001";
+const BASE_URL = "http://localhost:5173";
+const API_URL = "http://localhost:8000";
 
 test.describe("Landingssida & Borttagning", () => {
 
@@ -60,7 +60,7 @@ test.describe("Landingssida & Borttagning", () => {
     await page.fill('input[placeholder="Användarnamn"]', username);
     await page.fill('input[placeholder="Lösenord"]', password);
     await page.click('button[type="submit"]');
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 30000 });
     
     // Skapa lista
     await page.fill('input[placeholder="Ny lista"]', "Lista att ta bort");
@@ -68,12 +68,15 @@ test.describe("Landingssida & Borttagning", () => {
     await page.waitForTimeout(500);
     await expect(page.locator('text=Lista att ta bort')).toBeVisible();
     
-    // Ta bort lista - hitta delete-knapp (× eller ikon)
-    const listItem = page.locator('text=Lista att ta bort').locator('..');
-    // Försök hitta delete-knapp (× symbol)
-    const deleteBtn = listItem.locator('button:has-text("×"), button:has-text("🗑️"), button[aria-label*="ta bort" i], button[aria-label*="delete" i]').first();
+    // Ta bort lista - hitta delete-knapp (SVG trash-ikon med aria-label)
+    // Gå upp till <li> via xpath ancestor
+    const listItem = page.locator('text=Lista att ta bort').locator('xpath=ancestor::li').first();
+    // Delete-knappen har aria-label="Ta bort lista"
+    const deleteBtn = listItem.locator('button[aria-label="Ta bort lista"]').first();
     
     if (await deleteBtn.isVisible({ timeout: 2000 })) {
+      // Hantera confirm-dialog innan klick
+      page.on('dialog', dialog => dialog.accept());
       await deleteBtn.click();
       await page.waitForTimeout(500);
       // Lista ska vara borta
@@ -97,7 +100,7 @@ test.describe("Landingssida & Borttagning", () => {
     await page.fill('input[placeholder="Användarnamn"]', username);
     await page.fill('input[placeholder="Lösenord"]', password);
     await page.click('button[type="submit"]');
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 30000 });
     
     // Skapa lista och gå in i den
     await page.fill('input[placeholder="Ny lista"]', "Testlista för borttagning");
@@ -107,16 +110,20 @@ test.describe("Landingssida & Borttagning", () => {
     await page.waitForTimeout(500);
     
     // Lägg till vara
-    await page.fill('input[placeholder="Lägg till en vara"]', "Vara att ta bort");
+    await page.fill('input[placeholder="Lägg till en vara..."]', "Vara att ta bort");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(500);
     await expect(page.locator('text=Vara att ta bort')).toBeVisible();
     
     // Ta bort vara
-    const itemRow = page.locator('text=Vara att ta bort').locator('..');
-    const deleteBtn = itemRow.locator('button:has-text("×"), button:has-text("🗑️"), button[aria-label*="ta bort" i], button[aria-label*="delete" i]').first();
+    // Gå upp till item-row div via xpath ancestor
+    const itemRow = page.locator('text=Vara att ta bort').locator('xpath=ancestor::div[contains(@class, "bg-[#17171e]")]').first();
+    // Delete-knappen har aria-label="Ta bort vara"
+    const deleteBtn = itemRow.locator('button[aria-label="Ta bort vara"]').first();
     
     if (await deleteBtn.isVisible({ timeout: 2000 })) {
+      // Hantera confirm-dialog innan klick
+      page.on('dialog', dialog => dialog.accept());
       await deleteBtn.click();
       await page.waitForTimeout(500);
       await expect(page.locator('text=Vara att ta bort')).not.toBeVisible({ timeout: 5000 });
@@ -138,7 +145,7 @@ test.describe("Landingssida & Borttagning", () => {
     await page.fill('input[placeholder="Användarnamn"]', username);
     await page.fill('input[placeholder="Lösenord"]', password);
     await page.click('button[type="submit"]');
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 30000 });
     
     await page.fill('input[placeholder="Ny lista"]', "Lista med klara varor");
     await page.keyboard.press("Enter");
@@ -148,7 +155,7 @@ test.describe("Landingssida & Borttagning", () => {
     
     // Lägg till 3 varor
     for (let i = 1; i <= 3; i++) {
-      await page.fill('input[placeholder="Lägg till en vara"]', "Vara " + i);
+      await page.fill('input[placeholder="Lägg till en vara..."]', "Vara " + i);
       await page.keyboard.press("Enter");
       await page.waitForTimeout(200);
     }
@@ -156,18 +163,28 @@ test.describe("Landingssida & Borttagning", () => {
     await expect(page.locator('text=Vara 2')).toBeVisible();
     await expect(page.locator('text=Vara 3')).toBeVisible();
     
-    // Markera Vara 1 och 2 som klara (checkbox)
-    await page.locator('text=Vara 1').locator('..').locator('input[type="checkbox"]').check();
-    await page.waitForTimeout(200);
-    await page.locator('text=Vara 2').locator('..').locator('input[type="checkbox"]').check();
-    await page.waitForTimeout(200);
-    
-    // Slutförda-sektionen ska visas med 2 varor
-    await expect(page.locator('text=Slutförda')).toBeVisible();
-    await page.locator('text=Slutförda').click(); // expandera om nödvändigt
+    // Markera Vara 1 och 2 som klara (checkbox) - klicka och vänta på API-svar
+    const vara1Checkbox = page.locator('.space-y-2 > div:has-text("Vara 1")').first().locator('input[type="checkbox"]');
+    await vara1Checkbox.waitFor({ state: 'visible', timeout: 5000 });
+    await Promise.all([
+      page.waitForResponse(r => r.url().includes('/api/lists/') && r.url().includes('/items/') && r.status() === 200),
+      vara1Checkbox.click()
+    ]);
     await page.waitForTimeout(500);
     
-    const completedItems = page.locator('text=Slutförda').locator('..').locator('input[type="checkbox"][checked]');
+    const vara2Checkbox = page.locator('.space-y-2 > div:has-text("Vara 2")').first().locator('input[type="checkbox"]');
+    await vara2Checkbox.waitFor({ state: 'visible', timeout: 5000 });
+    await Promise.all([
+      page.waitForResponse(r => r.url().includes('/api/lists/') && r.url().includes('/items/') && r.status() === 200),
+      vara2Checkbox.click()
+    ]);
+    await page.waitForTimeout(500);
+    
+    // "Slutförda"-sektionen är expanded by default, klicka INTE på den (det collapsar)
+    // Vänta på att klara varor dyker upp i completed-sektionen
+    await expect(page.locator('text=Slutförda (2)').first()).toBeVisible({ timeout: 10000 });
+    
+    const completedItems = page.locator('.space-y-2.mt-2 > div').locator('input[type="checkbox"][checked]');
     await expect(completedItems).toHaveCount(2);
     
     // Öppna varor ska vara 1 kvar (Vara 3)

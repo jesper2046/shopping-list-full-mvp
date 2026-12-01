@@ -1,7 +1,6 @@
-import { useState, useEffect, KeyboardEvent } from 'react';
+import { useState, useEffect } from 'react';
 import { useItems } from '../hooks/useItems';
-import { useAuth } from '../hooks/useAuth';
-import { useDarkMode } from '../hooks/useDarkMode';
+import { useAuth } from '../hooks/AuthContext';
 import { AddItemFooter } from './AddItemFooter';
 import type { Item } from '../types';
 
@@ -10,8 +9,6 @@ interface ItemsViewProps {
   list: { id: number; name: string } | null;
   onBack: () => void;
   user: { username: string; email: string } | null;
-  darkMode: boolean;
-  onToggleDark: () => void;
   onLogout: () => void;
 }
 
@@ -19,9 +16,8 @@ function sortItems(arr: Item[]): Item[] {
   return [...arr].sort((a, b) => (b.starred || 0) - (a.starred || 0));
 }
 
-export function ItemsView({ token, list, onBack, user, darkMode, onToggleDark, onLogout }: ItemsViewProps) {
-  const { items, loading, loadItems, addItem, toggleItem, toggleStarred, deleteItem } = useItems(token);
-  const { toggleDarkMode } = useDarkMode();
+export function ItemsView({ token, list, onBack, user, onLogout }: ItemsViewProps) {
+  const { items, loading, loadItems, addItem, toggleItem, toggleStarred, deleteItem } = useItems();
   const { logout } = useAuth();
   const [newItemName, setNewItemName] = useState('');
   const [showCompleted, setShowCompleted] = useState(true);
@@ -32,13 +28,6 @@ export function ItemsView({ token, list, onBack, user, darkMode, onToggleDark, o
       loadItems(list.id);
     }
   }, [list?.id, loadItems]);
-
-  const handleAddItem = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      addItem(list!.id, newItemName);
-      setNewItemName('');
-    }
-  };
 
   const handleDeleteItem = (e: React.MouseEvent, itemId: number) => {
     e.stopPropagation();
@@ -76,22 +65,6 @@ export function ItemsView({ token, list, onBack, user, darkMode, onToggleDark, o
             </h1>
           </div>
           <div className="flex items-center gap-3">
-            {/* Dark mode toggle */}
-            <label className="flex items-center gap-2 cursor-pointer select-none" onClick={() => toggleDarkMode()}>
-              <span className="text-xs font-medium text-slate-400">Mörkt läge</span>
-              <div className="relative w-6 h-6 shrink-0">
-                <input
-                  type="checkbox"
-                  checked={darkMode}
-                  onChange={(e) => { e.stopPropagation(); toggleDarkMode(); }}
-                  className="w-6 h-6 shrink-0 rounded appearance-none border-2 transition-all duration-150 bg-indigo-600 border-indigo-600"
-                />
-                {darkMode && (
-                  <span className="absolute text-white text-xs font-bold top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">✓</span>
-                )}
-              </div>
-            </label>
-
             {/* User menu */}
             <div className="relative">
               <button
@@ -113,20 +86,6 @@ export function ItemsView({ token, list, onBack, user, darkMode, onToggleDark, o
                       <span>{user?.email}</span>
                     </p>
                   </div>
-                  <label className="flex items-center gap-3 cursor-pointer select-none px-4 py-3" onClick={() => toggleDarkMode()}>
-                    <span className="text-xs font-medium text-slate-400">Mörkt läge</span>
-                    <div className="relative w-6 h-6 shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={darkMode}
-                        onChange={(e) => { e.stopPropagation(); toggleDarkMode(); }}
-                        className="w-6 h-6 shrink-0 rounded appearance-none border-2 transition-all duration-150 bg-indigo-600 border-indigo-600"
-                      />
-                      {darkMode && (
-                        <span className="absolute text-white text-xs font-bold top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">✓</span>
-                      )}
-                    </div>
-                  </label>
                   <button className="w-full px-4 py-2 text-left text-red-400 font-medium text-sm hover:bg-[#17171e] transition-colors rounded-lg border border-[#2a2a2e] hover:border-red-400 text-center" onClick={handleLogout}>Logga ut</button>
                 </div>
               )}
@@ -137,29 +96,8 @@ export function ItemsView({ token, list, onBack, user, darkMode, onToggleDark, o
 
       {/* Main content */}
       <main className="flex-1 overflow-y-auto overflow-touch w-full px-4 pb-20">
-        {/* Add item form */}
-        <form className="mb-4" onSubmit={(e) => { e.preventDefault(); addItem(list!.id, newItemName); setNewItemName(''); }}>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              placeholder="Lägg till en vara..."
-              value={newItemName}
-              onChange={(e) => setNewItemName(e.target.value)}
-              onKeyDown={handleAddItem}
-              className="flex-1 p-3 px-4 text-sm border border-[#3a3a3e] rounded-xl outline-none bg-[#17171e] text-white min-h-[44px] focus:border-indigo-500 transition-colors duration-150"
-            />
-            <button
-              type="submit"
-              disabled={!newItemName.trim()}
-              className="bg-indigo-600 text-white font-semibold border-none rounded-xl cursor-pointer min-h-[44px] px-4 text-sm hover:bg-indigo-700 transition-all duration-150 shadow-md shadow-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Lägg till
-            </button>
-          </div>
-        </form>
-
-        {/* Open items */}
-        <div className="space-y-2">
+              {/* Open items */}
+              <div className="space-y-2">
           {sortItems(openItems).map((item) => (
             <div key={item.id} className="bg-[#17171e] border border-[#2a2a2e] rounded-xl p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -264,25 +202,12 @@ export function ItemsView({ token, list, onBack, user, darkMode, onToggleDark, o
       </main>
 
       <AddItemFooter
-        placeholder="Lägg till en vara..."
-        value={newItemName}
-        onChange={(e) => setNewItemName(e.target.value)}
-        onSubmit={(e) => { e.preventDefault(); addItem(list!.id, newItemName); setNewItemName(''); }}
-        onKeyPress={(e) => { if (e.key === 'Enter') addItem(list!.id, newItemName); setNewItemName(''); }}
-      />
+              placeholder="Lägg till en vara..."
+              value={newItemName}
+              onChange={(e) => setNewItemName(e.target.value)}
+              onSubmit={(e) => { e.preventDefault(); addItem(list!.id, newItemName); setNewItemName(''); }}
+              onKeyPress={(e) => { if (e.key === 'Enter') { addItem(list!.id, newItemName); setNewItemName(''); } }}
+            />
     </div>
   );
-}
-
-function handleAddItem(e: KeyboardEvent<HTMLInputElement>) {
-  if (e.key === 'Enter') {
-    // Handled by form onSubmit
-  }
-}
-
-function handleDeleteItem(e: React.MouseEvent, itemId: number) {
-  e.stopPropagation();
-  if (confirm('Ta bort vara?')) {
-    // deleteItem is called from parent via useItems hook
-  }
 }

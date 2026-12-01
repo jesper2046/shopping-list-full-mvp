@@ -1,5 +1,5 @@
 import { useState, FormEvent } from 'react';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '../hooks/AuthContext';
 
 interface RegisterFormProps {
   onSuccess: (user: { username: string }) => void;
@@ -24,10 +24,17 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         password,
         fullName,
       });
-      if (user) onSuccess(user);
+      console.log('RegisterForm: register returned user:', user);
+      if (user) {
+        console.log('RegisterForm: calling onSuccess');
+        onSuccess(user);
+        console.log('RegisterForm: onSuccess called');
+      }
     } catch (err: unknown) {
+      console.error('RegisterForm: error caught:', err);
       setError(err instanceof Error ? err.message : 'Registrering misslyckades');
     }
+    console.log('RegisterForm: handleSubmit finished');
   };
 
   return (

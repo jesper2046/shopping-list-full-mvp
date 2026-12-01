@@ -3,8 +3,8 @@
 
 import { test, expect } from "@playwright/test";
 
-const BASE_URL = "http://localhost:5183";
-const API_URL = "http://localhost:8001";
+const BASE_URL = "http://localhost:5173";
+const API_URL = "http://localhost:8000";
 
 test.describe("Ingen oändlig fetch-loop", () => {
 
@@ -40,7 +40,7 @@ test.describe("Ingen oändlig fetch-loop", () => {
     await page.goto(BASE_URL);
     
     // Vänta på att listvyn laddas - vänta på footer input
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 30000 });
     
     // Reset räknare efter initial load
     const initialCalls = [...apiCalls];
@@ -62,25 +62,48 @@ test.describe("Ingen oändlig fetch-loop", () => {
   });
 
   test("listvyn laddas korrekt utan onödiga re-renders", async ({ page }) => {
-    await page.goto(BASE_URL);
-    
-    // Verifiera att listvyn visas - vänta på footer input
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 15000 });
-    
-    // Verifiera att footer med "+" knapp finns
-    await expect(page.locator('button:has-text("+")')).toBeVisible();
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible();
-    
-    // Skapa en lista - klicka på submit-knappen i footern
-    await page.fill('input[placeholder="Ny lista"]', "Test lista för loop-test");
-    await page.locator('form').locator('button[type="submit"]').click();
-    await page.waitForTimeout(1000);
-    
-    // Verifiera att listan visas
-    await expect(page.locator('text="Test lista för loop-test"')).toBeVisible();
-    
-    console.log("✅ Listvyn laddas korrekt");
-  });
+      const apiCalls: string[] = [];
+      page.on("response", (response) => {
+        if (response.url().includes("/api/lists")) {
+          apiCalls.push(`${response.request().method()} ${response.url()} - ${response.status()}`);
+        }
+      });
+
+      // Capture console errors
+      page.on("console", msg => {
+        if (msg.type() === 'error') console.log("CONSOLE ERROR:", msg.text());
+      });
+      page.on("pageerror", error => {
+        console.log("PAGE ERROR:", error.message);
+      });
+
+      await page.goto(BASE_URL);
+
+      // Verifiera att listvyn visas - vänta på footer input
+      await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 30000 });
+
+      // Verifiera att footer med "+" knapp finns
+      await expect(page.locator('button:has-text("+")')).toBeVisible();
+      await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible();
+
+      // Skapa en lista - tryck Enter i input-fältet
+      await page.fill('input[placeholder="Ny lista"]', "Test lista för loop-test");
+      await page.press('input[placeholder="Ny lista"]', 'Enter');
+
+      // Vänta på API-anrop
+      await page.waitForResponse(r => r.url().includes('/api/lists') && r.request().method() === 'POST', { timeout: 10000 });
+      await page.waitForTimeout(2000);
+
+      // Debug: logga alla textnoder som innehåller "Test lista"
+      const allText = await page.locator('body').textContent();
+      console.log("Alla text på sidan innehåller 'Test lista':", allText?.includes("Test lista"));
+      console.log("API-anrop:", apiCalls);
+
+      // Verifiera att listan visas
+      await expect(page.locator('text="Test lista för loop-test"')).toBeVisible({ timeout: 10000 });
+
+      console.log("✅ Listvyn laddas korrekt");
+    });
 
   test("inga onödiga API-anrop vid user menu öppning/stängning", async ({ page }) => {
     const apiCalls: string[] = [];

@@ -29,21 +29,27 @@ interface UseAdminReturn {
 
   // Loading states
   loading: boolean;
+  isLoading: (key: string) => boolean;
 }
 
 export function useAdmin(token: string | null): UseAdminReturn {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<Record<string, boolean>>({});
+  
+  const isLoading = (key: string) => loading[key] === true;
+  const setIsLoading = (key: string, value: boolean) => {
+    setLoading(prev => ({ ...prev, [key]: value }));
+  };
 
   // Stats
   const [stats, setStats] = useState<AdminStats | null>(null);
   const loadStats = useCallback(async () => {
     if (!token) return;
-    setLoading(true);
+    setIsLoading('stats', true);
     try {
       const data = await getAdminStats();
       setStats(data);
     } finally {
-      setLoading(false);
+      setIsLoading('stats', false);
     }
   }, [token]);
 
@@ -52,13 +58,13 @@ export function useAdmin(token: string | null): UseAdminReturn {
   const [recentPagination, setRecentPagination] = useState<Pagination | null>(null);
   const loadRecent = useCallback(async (page = 1) => {
     if (!token) return;
-    setLoading(true);
+    setIsLoading('recent', true);
     try {
       const data = await getAdminRecent(page, 10);
       setRecent(data.recent || []);
       setRecentPagination(data.pagination || null);
     } finally {
-      setLoading(false);
+      setIsLoading('recent', false);
     }
   }, [token]);
 
@@ -67,13 +73,13 @@ export function useAdmin(token: string | null): UseAdminReturn {
   const [usersPagination, setUsersPagination] = useState<Pagination | null>(null);
   const loadUsers = useCallback(async (page = 1) => {
     if (!token) return;
-    setLoading(true);
+    setIsLoading('users', true);
     try {
       const data = await getAdminUsers(page, 10);
       setUsers(data.users || []);
       setUsersPagination(data.pagination || null);
     } finally {
-      setLoading(false);
+      setIsLoading('users', false);
     }
   }, [token]);
 
@@ -82,13 +88,13 @@ export function useAdmin(token: string | null): UseAdminReturn {
   const [listsPagination, setListsPagination] = useState<Pagination | null>(null);
   const loadLists = useCallback(async (page = 1) => {
     if (!token) return;
-    setLoading(true);
+    setIsLoading('lists', true);
     try {
       const data = await getAdminLists(page, 10);
       setLists(data.lists || []);
       setListsPagination(data.pagination || null);
     } finally {
-      setLoading(false);
+      setIsLoading('lists', false);
     }
   }, [token]);
 
@@ -97,15 +103,17 @@ export function useAdmin(token: string | null): UseAdminReturn {
   const [itemsPagination, setItemsPagination] = useState<Pagination | null>(null);
   const loadItems = useCallback(async (page = 1) => {
     if (!token) return;
-    setLoading(true);
+    setIsLoading('items', true);
     try {
       const data = await getAdminItems(page, 10);
       setItems(data.items || []);
       setItemsPagination(data.pagination || null);
     } finally {
-      setLoading(false);
+      setIsLoading('items', false);
     }
   }, [token]);
+
+  const isAnyLoading = Object.values(loading).some(v => v === true);
 
   return {
     stats,
@@ -122,6 +130,7 @@ export function useAdmin(token: string | null): UseAdminReturn {
     items,
     itemsPagination,
     loadItems,
-    loading,
+    loading: isAnyLoading,
+    isLoading,
   };
 }

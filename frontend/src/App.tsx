@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useAuth } from './hooks/useAuth';
-import { useDarkMode } from './hooks/useDarkMode';
+import { useEffect, useState, useRef } from 'react';
+import { AuthProvider, useAuth } from './hooks/AuthContext';
 import { Landing } from './components/Landing';
 import { LoginForm } from './components/LoginForm';
 import { RegisterForm } from './components/RegisterForm';
@@ -10,33 +9,51 @@ import { AdminView } from './components/admin/AdminView';
 import { Layout } from './components/Layout';
 import './index.css';
 
-function App() {
+function AppContent() {
   const { token, user, view, setView, logout } = useAuth();
-  const { darkMode, toggleDarkMode } = useDarkMode();
   const [selectedList, setSelectedList] = useState<{ id: number; name: string } | null>(null);
+  const prevViewRef = useRef(view);
+
+  // Wrap setView to track previous view
+  const setViewWrapper = (newView: typeof view) => {
+    prevViewRef.current = view;
+    setView(newView);
+  };
 
   useEffect(() => {
-    if (!token && view !== 'landing' && view !== 'login' && view !== 'register') {
+    console.log('App useEffect:', { token: !!token, view, prevView: prevViewRef.current });
+    if (
+      !token &&
+      view !== 'landing' &&
+      view !== 'login' &&
+      view !== 'register' &&
+      prevViewRef.current !== 'register' &&
+      prevViewRef.current !== 'login'
+    ) {
+      console.log('App useEffect: REDIRECTING to landing');
       setView('landing');
     }
   }, [token, view, setView]);
 
+  console.log('App RENDER:', { token: !!token, view, user: user?.username });
+
   const handleLoginSuccess = (user: { username: string }) => {
-    setView(user.username === 'admin' ? 'admin' : 'lists');
+    setViewWrapper(user.username === 'admin' ? 'admin' : 'lists');
   };
 
   const handleRegisterSuccess = (user: { username: string }) => {
-    setView(user.username === 'admin' ? 'admin' : 'lists');
+    console.log('handleRegisterSuccess called with:', user);
+    // View is already set in useAuth.register()
   };
 
   const handleSelectList = (list: { id: number; name: string }) => {
     setSelectedList(list);
-    setView('items');
+    setViewWrapper('items');
   };
 
   const handleBackFromItems = () => {
     setSelectedList(null);
-    setView('lists');
+    setViewWrapper('lists');
   };
 
   const handleLogout = () => {
@@ -44,7 +61,7 @@ function App() {
   };
 
   if (view === 'landing') {
-    return <Landing onLogin={() => setView('login')} onRegister={() => setView('register')} />;
+    return <Landing onLogin={() => setViewWrapper('login')} onRegister={() => setViewWrapper('register')} />;
   }
 
   if (view === 'login') {
@@ -62,11 +79,8 @@ function App() {
           token={token}
           onSelectList={handleSelectList}
           user={user}
-          darkMode={darkMode}
-          onToggleDark={toggleDarkMode}
           onLogout={handleLogout}
-        />
-      )}
+        />)}
 
       {token && view === 'items' && selectedList && (
         <ItemsView
@@ -74,22 +88,24 @@ function App() {
           list={selectedList}
           onBack={handleBackFromItems}
           user={user}
-          darkMode={darkMode}
-          onToggleDark={toggleDarkMode}
           onLogout={handleLogout}
-        />
-      )}
+        />)}
 
       {token && view === 'admin' && (
         <AdminView
           token={token}
           user={user}
-          darkMode={darkMode}
-          onToggleDark={toggleDarkMode}
           onLogout={handleLogout}
-        />
-      )}
+        />)}
     </Layout>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
 

@@ -12,11 +12,14 @@ interface UseItemsReturn {
   deleteItem: (listId: number, itemId: number) => Promise<void>;
 }
 
-export function useItems(token: string | null): UseItemsReturn {
+const getToken = () => localStorage.getItem('token');
+
+export function useItems(): UseItemsReturn {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(false);
 
   const loadItems = useCallback(async (listId: number) => {
+    const token = getToken();
     if (!token) return;
     setLoading(true);
     try {
@@ -25,15 +28,17 @@ export function useItems(token: string | null): UseItemsReturn {
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, []);
 
   const addItem = useCallback(async (listId: number, name: string) => {
+    const token = getToken();
     if (!token || !name.trim()) return;
     const data = await apiAddItem(listId, name.trim());
     setItems((prev) => [data.item, ...prev]);
-  }, [token]);
+  }, []);
 
   const updateItem = useCallback(async (listId: number, itemId: number, data: { completed?: 0 | 1; starred?: 0 | 1 }) => {
+    const token = getToken();
     if (!token) return;
     await apiUpdateItem(listId, itemId, data);
     setItems((prev) =>
@@ -41,7 +46,7 @@ export function useItems(token: string | null): UseItemsReturn {
         item.id === itemId ? { ...item, ...data } : item
       )
     );
-  }, [token]);
+  }, []);
 
   const toggleItem = useCallback(async (listId: number, itemId: number, completed: 0 | 1) => {
     await updateItem(listId, itemId, { completed });
@@ -52,10 +57,11 @@ export function useItems(token: string | null): UseItemsReturn {
   }, [updateItem]);
 
   const deleteItem = useCallback(async (listId: number, itemId: number) => {
+    const token = getToken();
     if (!token) return;
     await apiDeleteItem(listId, itemId);
     setItems((prev) => prev.filter((item) => item.id !== itemId));
-  }, [token]);
+  }, []);
 
   return { items, loading, loadItems, addItem, toggleItem, toggleStarred, deleteItem };
 }

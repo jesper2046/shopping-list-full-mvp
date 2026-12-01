@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAdmin } from '../../hooks/useAdmin';
-import { useAuth } from '../../hooks/useAuth';
-import { useDarkMode } from '../../hooks/useDarkMode';
+import { useAuth } from '../../hooks/AuthContext';
 import { AdminTabs } from './AdminTabs';
 import { AdminRecent } from './AdminRecent';
 import { AdminUsers } from './AdminUsers';
@@ -12,12 +11,10 @@ import type { AdminTab } from '../../types';
 interface AdminViewProps {
   token: string | null;
   user: { username: string; email: string } | null;
-  darkMode: boolean;
-  onToggleDark: () => void;
   onLogout: () => void;
 }
 
-export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: AdminViewProps) {
+export function AdminView({ token, user, onLogout }: AdminViewProps) {
   const {
     stats,
     loadStats,
@@ -33,16 +30,21 @@ export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: Adm
     items,
     itemsPagination,
     loadItems,
-    loading,
+    isLoading,
   } = useAdmin(token);
   const { logout } = useAuth();
-  const { toggleDarkMode } = useDarkMode();
+  
   const [activeTab, setActiveTab] = useState<AdminTab>('stats');
   const [loadedTabs, setLoadedTabs] = useState<Set<AdminTab>>(new Set());
+  const [loadingTabs, setLoadingTabs] = useState<Set<AdminTab>>(new Set());
   const [showUserMenu, setShowUserMenu] = useState(false);
 
+  // Ref för att spåra tidigare loading-tillstånd per nyckel utan att trigga re-renders
+  const prevLoadingRef = useRef<Record<string, boolean>>({});
+
   useEffect(() => {
-    if (!loadedTabs.has(activeTab)) {
+    if (!loadedTabs.has(activeTab) && !loadingTabs.has(activeTab)) {
+      setLoadingTabs(prev => new Set(prev).add(activeTab));
       setLoadedTabs(prev => new Set(prev).add(activeTab));
       if (activeTab === 'stats') {
         loadStats();
@@ -56,6 +58,30 @@ export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: Adm
       }
     }
   }, [activeTab]);
+
+  // Rensa loadingTabs när laddning är klar – använder ref för att undvika oändlig loop
+  useEffect(() => {
+    const loadingKeys = ['stats', 'recent', 'users', 'lists', 'items'] as const;
+    let anyLoading = false;
+    for (const key of loadingKeys) {
+      const current = isLoading(key);
+      const previous = prevLoadingRef.current[key];
+      if (current) anyLoading = true;
+      // Detektera övergång true -> false
+      if (previous === true && current === false) {
+        setLoadingTabs(prev => {
+          const next = new Set(prev);
+          next.delete(activeTab);
+          return next;
+        });
+      }
+      prevLoadingRef.current[key] = current;
+    }
+    // Om inget laddar längre, rensa allt
+    if (!anyLoading && loadingTabs.size > 0) {
+      setLoadingTabs(new Set());
+    }
+  }, [isLoading, activeTab, loadingTabs]);
 
   const handleLogout = () => {
     logout();
@@ -78,21 +104,6 @@ export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: Adm
             <h1 className="text-xl font-bold text-indigo-400">Admin – dashboard</h1>
           </div>
           <div className="flex items-center gap-3">
-            {/* Dark mode toggle */}
-            <label className="flex items-center gap-2 cursor-pointer select-none" onClick={() => toggleDarkMode()}>
-              <span className="text-xs font-medium text-slate-400">Mörkt läge</span>
-              <div className="relative w-6 h-6 shrink-0">
-                <input
-                  type="checkbox"
-                  checked={darkMode}
-                  onChange={(e) => { e.stopPropagation(); toggleDarkMode(); }}
-                  className="w-6 h-6 shrink-0 rounded appearance-none border-2 transition-all duration-150 bg-indigo-600 border-indigo-600"
-                />
-                {darkMode && (
-                  <span className="absolute text-white text-xs font-bold top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">✓</span>
-                )}
-              </div>
-            </label>
             {/* User menu */}
             <div className="relative">
               <button
@@ -114,20 +125,6 @@ export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: Adm
                       <span>{user?.email}</span>
                     </p>
                   </div>
-                  <label className="flex items-center gap-3 cursor-pointer select-none px-4 py-3" onClick={() => toggleDarkMode()}>
-                    <span className="text-xs font-medium text-slate-400">Mörkt läge</span>
-                    <div className="relative w-6 h-6 shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={darkMode}
-                        onChange={(e) => { e.stopPropagation(); toggleDarkMode(); }}
-                        className="w-6 h-6 shrink-0 rounded appearance-none border-2 transition-all duration-150 bg-indigo-600 border-indigo-600"
-                      />
-                      {darkMode && (
-                        <span className="absolute text-white text-xs font-bold top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">✓</span>
-                      )}
-                    </div>
-                  </label>
                   <button className="w-full px-4 py-2 text-left text-red-400 font-medium text-sm hover:bg-[#17171e] transition-colors rounded-lg border border-[#2a2a2e] hover:border-red-400 text-center" onClick={handleLogout}>Logga ut</button>
                 </div>
               )}
@@ -164,7 +161,7 @@ export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: Adm
           <AdminRecent
             recent={recent}
             pagination={recentPagination}
-            loading={loading}
+            loading={isLoading('recent')}
             onPageChange={loadRecent}
           />
         )}
@@ -173,7 +170,7 @@ export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: Adm
           <AdminUsers
             users={users}
             pagination={usersPagination}
-            loading={loading}
+            loading={isLoading('users')}
             onPageChange={loadUsers}
           />
         )}
@@ -182,7 +179,7 @@ export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: Adm
           <AdminLists
             lists={lists}
             pagination={listsPagination}
-            loading={loading}
+            loading={isLoading('lists')}
             onPageChange={loadLists}
           />
         )}
@@ -191,7 +188,7 @@ export function AdminView({ token, user, darkMode, onToggleDark, onLogout }: Adm
           <AdminItems
             items={items}
             pagination={itemsPagination}
-            loading={loading}
+            loading={isLoading('items')}
             onPageChange={loadItems}
           />
         )}

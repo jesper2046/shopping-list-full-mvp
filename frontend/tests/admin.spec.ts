@@ -3,8 +3,8 @@
 
 import { test, expect } from "@playwright/test";
 
-const BASE_URL = "http://localhost:5183";
-const API_URL = "http://localhost:8001";
+const BASE_URL = "http://localhost:5173";
+const API_URL = "http://localhost:8000";
 
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "admin";

@@ -4,7 +4,7 @@ import type { List, Item } from '../types';
 export const getLists = () => fetchApi<{ lists: List[] }>('/api/lists');
 
 export const createList = (name: string) =>
-  fetchApi<{ list: List }>('/api/lists', {
+  fetchApi<List>('/api/lists', {
     method: 'POST',
     body: JSON.stringify({ name }),
   });

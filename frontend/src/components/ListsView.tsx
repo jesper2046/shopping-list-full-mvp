@@ -1,7 +1,6 @@
 import { useState, KeyboardEvent } from 'react';
 import { useLists } from '../hooks/useLists';
-import { useAuth } from '../hooks/useAuth';
-import { useDarkMode } from '../hooks/useDarkMode';
+import { useAuth } from '../hooks/AuthContext';
 import { AddItemFooter } from './AddItemFooter';
 import type { List } from '../types';
 
@@ -9,14 +8,11 @@ interface ListsViewProps {
   token: string | null;
   onSelectList: (list: List) => void;
   user: { username: string; email: string } | null;
-  darkMode: boolean;
-  onToggleDark: () => void;
   onLogout: () => void;
 }
 
-export function ListsView({ token, onSelectList, user, darkMode, onToggleDark, onLogout }: ListsViewProps) {
-  const { lists, loading, createList, deleteList } = useLists(token);
-  const { toggleDarkMode } = useDarkMode();
+export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProps) {
+  const { lists, loading, createList, deleteList } = useLists();
   const { logout } = useAuth();
   const [newListName, setNewListName] = useState('');
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -56,22 +52,6 @@ export function ListsView({ token, onSelectList, user, darkMode, onToggleDark, o
             <h1 className="text-xl font-bold text-indigo-400">The List</h1>
           </div>
           <div className="flex items-center gap-3">
-            {/* Dark mode toggle */}
-            <label className="flex items-center gap-2 cursor-pointer select-none" onClick={() => toggleDarkMode()}>
-              <span className="text-xs font-medium text-slate-400">Mörkt läge</span>
-              <div className="relative w-6 h-6 shrink-0">
-                <input
-                  type="checkbox"
-                  checked={darkMode}
-                  onChange={(e) => { e.stopPropagation(); toggleDarkMode(); }}
-                  className="w-6 h-6 shrink-0 rounded appearance-none border-2 transition-all duration-150 bg-indigo-600 border-indigo-600"
-                />
-                {darkMode && (
-                  <span className="absolute text-white text-xs font-bold top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">✓</span>
-                )}
-              </div>
-            </label>
-
             {/* User menu */}
             <div className="relative">
               <button
@@ -93,20 +73,6 @@ export function ListsView({ token, onSelectList, user, darkMode, onToggleDark, o
                       <span>{user?.email}</span>
                     </p>
                   </div>
-                  <label className="flex items-center gap-3 cursor-pointer select-none px-4 py-3" onClick={() => toggleDarkMode()}>
-                    <span className="text-xs font-medium text-slate-400">Mörkt läge</span>
-                    <div className="relative w-6 h-6 shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={darkMode}
-                        onChange={(e) => { e.stopPropagation(); toggleDarkMode(); }}
-                        className="w-6 h-6 shrink-0 rounded appearance-none border-2 transition-all duration-150 bg-indigo-600 border-indigo-600"
-                      />
-                      {darkMode && (
-                        <span className="absolute text-white text-xs font-bold top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">✓</span>
-                      )}
-                    </div>
-                  </label>
                   <button className="w-full px-4 py-2 text-left text-red-400 font-medium text-sm hover:bg-[#17171e] transition-colors rounded-lg border border-[#2a2a2e] hover:border-red-400 text-center" onClick={handleLogout}>Logga ut</button>
                 </div>
               )}
@@ -163,19 +129,8 @@ export function ListsView({ token, onSelectList, user, darkMode, onToggleDark, o
         value={newListName}
         onChange={(e) => setNewListName(e.target.value)}
         onSubmit={(e) => { e.preventDefault(); createList(newListName); setNewListName(''); }}
-        onKeyPress={(e) => { if (e.key === 'Enter') createList(newListName); setNewListName(''); }}
+        onKeyPress={(e) => { if (e.key === 'Enter') { createList(newListName); setNewListName(''); } }}
       />
     </div>
   );
-}
-
-function handleCreateList(e: KeyboardEvent<HTMLInputElement>) {
-  // Handled by form onSubmit
-}
-
-function handleDeleteList(e: React.MouseEvent, listId: number) {
-  e.stopPropagation();
-  if (confirm('Ta bort lista?')) {
-    // deleteList is called from parent via useLists hook
-  }
 }

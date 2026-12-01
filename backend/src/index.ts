@@ -16,7 +16,7 @@ declare module 'express-serve-static-core' {
 }
 
 const app = express();
-const PORT = Number(process.env.PORT) || 8001;
+const PORT = Number(process.env.PORT) || 8000;
 
 const pool = new Pool({
   host: process.env.DB_HOST || 'localhost',
@@ -406,7 +406,7 @@ async function init() {
 
   app.get('/api/admin/users', isAdmin, async (_req: any, res: any) => {
     const page = Math.max(1, Number(_req.query.page) || 1);
-    const limit = Math.min(100, Math.max(1, Number(_req.query.limit) || 10));
+    const limit = Math.min(100, Math.max(1, Number(_req.query.limit) || 20));
     const offset = (page - 1) * limit;
 
     const countRows: any[] = await query('SELECT COUNT(*) as c FROM users');
@@ -455,7 +455,7 @@ async function init() {
   // Admin dashboard: alla listor med ägare (paginering)
   app.get('/api/admin/lists', isAdmin, async (_req: any, res: any) => {
     const page = Math.max(1, Number(_req.query.page) || 1);
-    const limit = Math.min(100, Math.max(1, Number(_req.query.limit) || 10));
+    const limit = Math.min(100, Math.max(1, Number(_req.query.limit) || 20));
     const offset = (page - 1) * limit;
 
     const countRows: any[] = await query('SELECT COUNT(*) as c FROM lists');
@@ -472,7 +472,7 @@ async function init() {
       [limit, offset]
     );
     res.json({
-      lists: rows,
+      lists: rows.map(r => ({ ...r, item_count: Number(r.item_count) })),
       pagination: {
         page,
         limit,
@@ -485,7 +485,7 @@ async function init() {
   // Admin dashboard: alla varor (senaste, paginerat)
   app.get('/api/admin/items', isAdmin, async (_req: any, res: any) => {
     const page = Math.max(1, Number(_req.query.page) || 1);
-    const limit = Math.min(100, Math.max(1, Number(_req.query.limit) || 10));
+    const limit = Math.min(100, Math.max(1, Number(_req.query.limit) || 20));
     const offset = (page - 1) * limit;
 
     const countRows: any[] = await query('SELECT COUNT(*) as c FROM list_items');
@@ -502,7 +502,11 @@ async function init() {
       [limit, offset]
     );
     res.json({
-      items: rows,
+      items: rows.map(r => ({
+        ...r,
+        completed: r.completed ? 1 : 0,
+        starred: r.starred ? 1 : 0,
+      })),
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     });
   });

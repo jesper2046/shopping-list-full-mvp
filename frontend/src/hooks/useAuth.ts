@@ -6,10 +6,11 @@ export function useAuth() {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
   const [user, setUser] = useState<User | null>(null);
   const [view, setView] = useState<'landing' | 'login' | 'register' | 'lists' | 'items' | 'admin'>('landing');
+  const [isAuthFlow, setIsAuthFlow] = useState(false);
 
   useEffect(() => {
     let mounted = true;
-    if (token && !user) {
+    if (token && !user && !isAuthFlow) {
       apiMe()
         .then((data) => {
           if (mounted) {
@@ -27,17 +28,22 @@ export function useAuth() {
         });
     }
     return () => { mounted = false; };
-  }, [token]);
+  }, [token, user, isAuthFlow]);
 
   const login = useCallback(async (username: string, password: string): Promise<User | null> => {
-    const data = await apiLogin(username, password);
-    localStorage.setItem('token', data.token);
-    setToken(data.token);
-    // apiLogin returns minimal user, fetch full user via me()
-    const meData = await apiMe();
-    setUser(meData.user);
-    setView(meData.user.username === 'admin' ? 'admin' : 'lists');
-    return meData.user;
+    setIsAuthFlow(true);
+    try {
+      const data = await apiLogin(username, password);
+      localStorage.setItem('token', data.token);
+      setToken(data.token);
+      // apiLogin returns minimal user, fetch full user via me()
+      const meData = await apiMe();
+      setUser(meData.user);
+      setView(meData.user.username === 'admin' ? 'admin' : 'lists');
+      return meData.user;
+    } finally {
+      setIsAuthFlow(false);
+    }
   }, []);
 
   const register = useCallback(async (data: {
@@ -46,13 +52,23 @@ export function useAuth() {
     password: string;
     fullName: string;
   }): Promise<User | null> => {
-    const res = await apiRegister(data);
-    localStorage.setItem('token', res.token);
-    setToken(res.token);
-    const meData = await apiMe();
-    setUser(meData.user);
-    setView(meData.user.username === 'admin' ? 'admin' : 'lists');
-    return meData.user;
+    setIsAuthFlow(true);
+    try {
+      console.log('useAuth.register: starting registration for', data.username);
+      const res = await apiRegister(data);
+      console.log('useAuth.register: apiRegister returned:', res);
+      localStorage.setItem('token', res.token);
+      setToken(res.token);
+      const meData = await apiMe();
+      console.log('useAuth.register: apiMe returned:', meData);
+      setUser(meData.user);
+      // Set view here so it's batched with setToken/setUser
+      setView(meData.user.username === 'admin' ? 'admin' : 'lists');
+      console.log('useAuth.register: returning user:', meData.user);
+      return meData.user;
+    } finally {
+      setIsAuthFlow(false);
+    }
   }, []);
 
   const logout = useCallback(() => {

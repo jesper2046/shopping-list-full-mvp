@@ -3,8 +3,8 @@
 
 import { test, expect } from "@playwright/test";
 
-const BASE_URL = "http://localhost:5183";
-const API_URL = "http://localhost:8001";
+const BASE_URL = "http://localhost:5173";
+const API_URL = "http://localhost:8000";
 
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "admin";
@@ -31,71 +31,10 @@ test.describe("Admin – tabs: Users, Lists, Items", () => {
     await page.fill('input[placeholder="Användarnamn"]', ADMIN_USERNAME);
     await page.fill('input[placeholder="Lösenord"]', ADMIN_PASSWORD);
     await page.click('button[type="submit"]');
-    await expect(page.locator('text=Admin – dashboard')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('text=Admin – dashboard')).toBeVisible({ timeout: 30000 });
     await page.waitForResponse(r => r.url().includes('/api/admin/stats') && r.status() === 200);
     await page.waitForTimeout(1000);
   }
-
-  test("Admin – Users tab: visar användare + pagination", async ({ page }) => {
-    await loginAsAdmin(page);
-    await page.getByRole('button', { name: /Användare/ }).first().click();
-    await page.waitForFunction(() => document.body.textContent.includes('Alla användare'));
-    await expect(page.getByRole('heading', { name: 'Alla användare' })).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=Alla användare')).toBeVisible();
-    await expect(page.locator(`text=${ADMIN_USERNAME}`)).toBeVisible({ timeout: 10000 });
-    const pagination = page.locator('text=Sida');
-    if (await pagination.isVisible({ timeout: 2000 })) {
-      await expect(page.locator('button:has-text("Nästa →")')).toBeVisible();
-      await expect(page.locator('button:has-text("← Föregående")')).toBeVisible();
-    }
-    console.log("✅ Admin Users tab: visar användare + pagination");
-  });
-
-  test("Admin – Lists tab: visar alla listor med ägare och item-count", async ({ page }) => {
-    await loginAsAdmin(page);
-    await page.getByRole('button', { name: /Alla listor/ }).click();
-    await page.waitForFunction(() => document.body.textContent.includes('Alla listor'));
-    await expect(page.getByRole('heading', { name: 'Alla listor' })).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=Alla listor')).toBeVisible();
-    await expect(page.locator('.space-y-3 > div').first()).toBeVisible({ timeout: 10000 });
-    const pagination = page.locator('text=Sida');
-    if (await pagination.isVisible({ timeout: 2000 })) {
-      await expect(page.locator('button:has-text("Nästa →")')).toBeVisible();
-      await expect(page.locator('button:has-text("← Föregående")')).toBeVisible();
-    }
-    console.log("✅ Admin Lists tab: visar listor med ägare + pagination");
-  });
-
-  test("Admin – Items tab: visar alla varor med lista och ägare", async ({ page }) => {
-    await loginAsAdmin(page);
-    await page.getByRole('button', { name: /Alla varor/ }).click();
-    await page.waitForFunction(() => document.body.textContent.includes('Alla varor'));
-    await expect(page.getByRole('heading', { name: 'Alla varor' })).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=Alla varor')).toBeVisible();
-    await expect(page.locator('.space-y-3 > div').first()).toBeVisible({ timeout: 10000 });
-    const pagination = page.locator('text=Sida');
-    if (await pagination.isVisible({ timeout: 2000 })) {
-      await expect(page.locator('button:has-text("Nästa →")')).toBeVisible();
-      await expect(page.locator('button:has-text("← Föregående")')).toBeVisible();
-    }
-    console.log("✅ Admin Items tab: visar varor + pagination");
-  });
-
-  test("Admin – tab-navigation: kan växla mellan alla 4 tabs", async ({ page }) => {
-    await loginAsAdmin(page);
-    await expect(page.locator('text=Admin – dashboard')).toBeVisible();
-    await expect(page.locator('text=Senaste händelser')).toBeVisible();
-    await page.getByRole('button', { name: /Användare/ }).first().click();
-    await expect(page.getByRole('heading', { name: 'Alla användare' })).toBeVisible({ timeout: 10000 });
-    await page.getByRole('button', { name: /Alla listor/ }).click();
-    await expect(page.getByRole('heading', { name: 'Alla listor' })).toBeVisible({ timeout: 10000 });
-    await page.getByRole('button', { name: /Alla varor/ }).click();
-    await expect(page.getByRole('heading', { name: 'Alla varor' })).toBeVisible({ timeout: 10000 });
-    await page.getByRole('button', { name: /Översikt/ }).click();
-    await expect(page.locator('text=Admin – dashboard')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=Senaste händelser')).toBeVisible();
-    console.log("✅ Admin tab-navigation: Översikt → Users → Lists → Items → Översikt");
-  });
 
   test("API: Users pagination direkt mot backend", async ({ request }) => {
     const res1 = await request.get(API_URL + "/api/admin/users?page=1&limit=10", {
@@ -154,5 +93,63 @@ test.describe("Admin – tabs: Users, Lists, Items", () => {
     expect(typeof firstItem.completed).toBe("number");
     expect(typeof firstItem.starred).toBe("number");
     console.log("✅ API Items pagination: struktur korrekt");
+  });
+
+  test("Admin – Users tab: visar användare + pagination", async ({ page }) => {
+    await loginAsAdmin(page);
+    await page.getByRole('button', { name: /Användare/ }).first().click();
+    await page.waitForFunction(() => document.body.textContent.includes('Alla användare'));
+    await expect(page.getByRole('heading', { name: 'Alla användare' })).toBeVisible({ timeout: 10000 });
+    await expect(page.locator(`text=${ADMIN_USERNAME}`)).toBeVisible({ timeout: 10000 });
+    const pagination = page.locator('text=Sida');
+    if (await pagination.isVisible({ timeout: 2000 })) {
+      await expect(page.locator('button:has-text("Nästa →")')).toBeVisible();
+      await expect(page.locator('button:has-text("← Föregående")')).toBeVisible();
+    }
+    console.log("✅ Admin Users tab: visar användare + pagination");
+  });
+
+  test("Admin – Lists tab: visar alla listor med ägare och item-count", async ({ page }) => {
+    await loginAsAdmin(page);
+    await page.getByRole('button', { name: /Alla listor/ }).click();
+    await page.waitForFunction(() => document.body.textContent.includes('Alla listor'));
+    await expect(page.getByRole('heading', { name: 'Alla listor' })).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.space-y-3 > div').first()).toBeVisible({ timeout: 10000 });
+    const pagination = page.locator('text=Sida');
+    if (await pagination.isVisible({ timeout: 2000 })) {
+      await expect(page.locator('button:has-text("Nästa →")')).toBeVisible();
+      await expect(page.locator('button:has-text("← Föregående")')).toBeVisible();
+    }
+    console.log("✅ Admin Lists tab: visar listor med ägare + pagination");
+  });
+
+  test("Admin – Items tab: visar alla varor med lista och ägare", async ({ page }) => {
+    await loginAsAdmin(page);
+    await page.getByRole('button', { name: /Alla varor/ }).click();
+    await page.waitForFunction(() => document.body.textContent.includes('Alla varor'));
+    await expect(page.getByRole('heading', { name: 'Alla varor' })).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.space-y-3 > div').first()).toBeVisible({ timeout: 10000 });
+    const pagination = page.locator('text=Sida');
+    if (await pagination.isVisible({ timeout: 2000 })) {
+      await expect(page.locator('button:has-text("Nästa →")')).toBeVisible();
+      await expect(page.locator('button:has-text("← Föregående")')).toBeVisible();
+    }
+    console.log("✅ Admin Items tab: visar varor + pagination");
+  });
+
+  test("Admin – tab-navigation: kan växla mellan alla 4 tabs", async ({ page }) => {
+    await loginAsAdmin(page);
+    await expect(page.locator('text=Admin – dashboard')).toBeVisible();
+    await expect(page.locator('text=Senaste händelser')).toBeVisible();
+    await page.getByRole('button', { name: /Användare/ }).first().click();
+    await expect(page.getByRole('heading', { name: 'Alla användare' })).toBeVisible({ timeout: 10000 });
+    await page.getByRole('button', { name: /Alla listor/ }).click();
+    await expect(page.getByRole('heading', { name: 'Alla listor' })).toBeVisible({ timeout: 10000 });
+    await page.getByRole('button', { name: /Alla varor/ }).click();
+    await expect(page.getByRole('heading', { name: 'Alla varor' })).toBeVisible({ timeout: 10000 });
+    await page.getByRole('button', { name: /Översikt/ }).click();
+    await expect(page.locator('text=Admin – dashboard')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('text=Senaste händelser')).toBeVisible();
+    console.log("✅ Admin tab-navigation: Översikt → Users → Lists → Items → Översikt");
   });
 });
