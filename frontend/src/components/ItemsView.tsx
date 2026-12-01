@@ -31,7 +31,7 @@ export function ItemsView({ list, onBack, onLogout }: ItemsViewProps) {
     <div className="min-h-[100dvh] w-full flex flex-col items-center pt-0 pb-[calc(20px+env(safe-area-inset-bottom))] px-4 bg-[#0a0a0a] text-white font-sans antialiased md:max-w-[700px] md:mx-auto md:px-6 md:pb-0">
       {/* Header */}
       <header className="w-full self-stretch px-4 py-4 border-b border-[#2a2a2e]">
-              <div className="flex items-center justify-between w-full self-stretch">
+              <div className="w-full">
                 <button
                   className="flex items-start gap-2 text-indigo-500 font-bold text-lg p-4 min-h-[48px] hover:bg-[#17171e] transition-colors"
                   onClick={onBack}
@@ -41,13 +41,10 @@ export function ItemsView({ list, onBack, onLogout }: ItemsViewProps) {
                       <polyline points="15 18 9 12 15 6" />
                     </svg>
                 </button>
-                <div className="flex-1 text-left">
+                <div className="mt-4 text-left">
                   <h1 className="mb-0 mt-0 text-3xl font-bold text-indigo-400 tracking-tight leading-none">
                     {list?.name}
                   </h1>
-                </div>
-                <div className="flex items-center gap-3">
-                  {/* Empty - user menu removed */}
                 </div>
               </div>
             </header>
