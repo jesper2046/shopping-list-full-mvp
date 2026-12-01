@@ -61,7 +61,7 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
                 onClick={(e) => { e.stopPropagation(); setShowUserMenu(!showUserMenu); }}
                 aria-label="Användarmeny"
               >
-                <div className="w-7 h-7 rounded-full bg-[#6B0043] flex items-center justify-center text-white font-normal text-[10px]">
+                <div className="w-[14px] h-[14px] rounded-full bg-[#6B0043] flex items-center justify-center text-white font-normal text-[7px]">
                   {getInitials(user?.full_name, user?.username)}
                 </div>
               </button>
