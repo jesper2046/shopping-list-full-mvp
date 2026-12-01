@@ -1,14 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useItems } from '../hooks/useItems';
-import { useAuth } from '../hooks/AuthContext';
 import { AddItemFooter } from './AddItemFooter';
 import type { Item } from '../types';
 
 interface ItemsViewProps {
-  token: string | null;
   list: { id: number; name: string } | null;
   onBack: () => void;
-  user: { username: string; email: string } | null;
   onLogout: () => void;
 }
 
@@ -16,24 +13,16 @@ function sortItems(arr: Item[]): Item[] {
   return [...arr].sort((a, b) => (b.starred || 0) - (a.starred || 0));
 }
 
-export function ItemsView({ token, list, onBack, user, onLogout }: ItemsViewProps) {
+export function ItemsView({ list, onBack, onLogout }: ItemsViewProps) {
   const { items, loading, loadItems, addItem, toggleItem, toggleStarred } = useItems();
-  const { logout } = useAuth();
   const [newItemName, setNewItemName] = useState('');
   const [showCompleted, setShowCompleted] = useState(true);
-  const [showUserMenu, setShowUserMenu] = useState(false);
 
   useEffect(() => {
     if (list?.id) {
       loadItems(list.id);
     }
   }, [list?.id, loadItems]);
-
-  const handleLogout = () => {
-    logout();
-    onLogout();
-    setShowUserMenu(false);
-  };
 
   const openItems = items.filter((i) => i.completed !== 1);
   const completedItems = items.filter((i) => i.completed === 1);
@@ -42,50 +31,26 @@ export function ItemsView({ token, list, onBack, user, onLogout }: ItemsViewProp
     <div className="min-h-[100dvh] w-full flex flex-col items-center pt-0 pb-[calc(20px+env(safe-area-inset-bottom))] px-4 bg-[#0a0a0a] text-white font-sans antialiased md:max-w-[700px] md:mx-auto md:px-6 md:pb-0">
       {/* Header */}
       <header className="w-full self-stretch px-4 py-4 border-b border-[#2a2a2e]">
-        <div className="flex items-center justify-between w-full self-stretch">
-          <button
-            className="flex items-start gap-2 text-indigo-500 font-bold text-lg p-4 min-h-[48px] hover:bg-[#17171e] transition-colors"
-            onClick={onBack}
-            aria-label="Tillbaka till listor"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-          </button>
-          <div className="flex-1 text-left">
-            <h1 className="mb-0 mt-0 text-3xl font-bold text-indigo-400 tracking-tight leading-none">
-              {list?.name}
-            </h1>
-          </div>
-          <div className="flex items-center gap-3">
-            {/* User menu */}
-            <div className="relative">
-              <button
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-[#17171e] transition-colors"
-                onClick={(e) => { e.stopPropagation(); setShowUserMenu(!showUserMenu); }}
-                aria-label="Användarmeny"
-              >
-                <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
-                  {user?.username?.[0].toUpperCase() || '?'}
+              <div className="flex items-center justify-between w-full self-stretch">
+                <button
+                  className="flex items-start gap-2 text-indigo-500 font-bold text-lg p-4 min-h-[48px] hover:bg-[#17171e] transition-colors"
+                  onClick={onBack}
+                  aria-label="Tillbaka till listor"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                </button>
+                <div className="flex-1 text-left">
+                  <h1 className="mb-0 mt-0 text-3xl font-bold text-indigo-400 tracking-tight leading-none">
+                    {list?.name}
+                  </h1>
                 </div>
-              </button>
-
-              {showUserMenu && (
-                <div className="absolute right-0 mt-2 w-48 bg-[#17171e] border border-[#2a2a2e] rounded-xl shadow-lg overflow-hidden z-50">
-                  <div className="px-4 py-3 border-b border-[#2a2a2e]">
-                    <p className="font-semibold text-white text-sm">{user?.username}</p>
-                    <p className="text-xs text-slate-300 flex items-center gap-1">
-                      <span className="font-medium">Email:</span>
-                      <span>{user?.email}</span>
-                    </p>
-                  </div>
-                  <button className="w-full px-4 py-2 text-left text-red-400 font-medium text-sm hover:bg-[#17171e] transition-colors rounded-lg border border-[#2a2a2e] hover:border-red-400 text-center" onClick={handleLogout}>Logga ut</button>
+                <div className="flex items-center gap-3">
+                  {/* Empty - user menu removed */}
                 </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
+              </div>
+            </header>
 
       {/* Main content */}
       <main className="flex-1 overflow-y-auto overflow-touch w-full px-4 pb-20">
