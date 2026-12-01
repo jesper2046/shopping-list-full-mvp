@@ -2,6 +2,7 @@ import { useState, KeyboardEvent } from 'react';
 import { useLists } from '../hooks/useLists';
 import { useAuth } from '../hooks/AuthContext';
 import { AddItemFooter } from './AddItemFooter';
+import { ConfirmModal } from './ConfirmModal';
 import type { List, User } from '../types';
 
 interface ListsViewProps {
@@ -27,6 +28,7 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
   const { logout } = useAuth();
   const [newListName, setNewListName] = useState('');
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; listId: number | null }>({ isOpen: false, listId: null });
 
   const handleCreateList = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -37,9 +39,14 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
 
   const handleDeleteList = (e: React.MouseEvent, listId: number) => {
     e.stopPropagation();
-    if (confirm('Ta bort lista?')) {
-      deleteList(listId);
+    setDeleteModal({ isOpen: true, listId });
+  };
+
+  const confirmDeleteList = () => {
+    if (deleteModal.listId) {
+      deleteList(deleteModal.listId);
     }
+    setDeleteModal({ isOpen: false, listId: null });
   };
 
   const handleLogout = () => {
@@ -139,6 +146,17 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
         onChange={(e) => setNewListName(e.target.value)}
         onSubmit={(e) => { e.preventDefault(); createList(newListName); setNewListName(''); }}
         onKeyPress={(e) => { if (e.key === 'Enter') { createList(newListName); setNewListName(''); } }}
+      />
+
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, listId: null })}
+        onConfirm={confirmDeleteList}
+        title="Ta bort lista"
+        message="Är du säker på att du vill ta bort den här listan? Alla varor i listan kommer också att tas bort."
+        confirmText="Ta bort"
+        cancelText="Avbryt"
+        variant="danger"
       />
     </div>
   );

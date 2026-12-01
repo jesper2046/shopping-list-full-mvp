@@ -17,7 +17,7 @@ function sortItems(arr: Item[]): Item[] {
 }
 
 export function ItemsView({ token, list, onBack, user, onLogout }: ItemsViewProps) {
-  const { items, loading, loadItems, addItem, toggleItem, toggleStarred, deleteItem } = useItems();
+  const { items, loading, loadItems, addItem, toggleItem, toggleStarred } = useItems();
   const { logout } = useAuth();
   const [newItemName, setNewItemName] = useState('');
   const [showCompleted, setShowCompleted] = useState(true);
@@ -28,13 +28,6 @@ export function ItemsView({ token, list, onBack, user, onLogout }: ItemsViewProp
       loadItems(list.id);
     }
   }, [list?.id, loadItems]);
-
-  const handleDeleteItem = (e: React.MouseEvent, itemId: number) => {
-    e.stopPropagation();
-    if (confirm('Ta bort vara?')) {
-      deleteItem(list!.id, itemId);
-    }
-  };
 
   const handleLogout = () => {
     logout();
@@ -110,24 +103,14 @@ export function ItemsView({ token, list, onBack, user, onLogout }: ItemsViewProp
                 <span className="truncate block text-white">{item.name}</span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <button
-                  onClick={() => toggleStarred(list!.id, item.id, item.starred === 1 ? 0 : 1)}
-                  className="bg-transparent border-none cursor-pointer p-1 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-indigo-400 transition-colors"
-                  aria-label={item.starred === 1 ? 'Ta bort favorit' : 'Markera som favorit'}
-                >
-                  {item.starred === 1 ? '★' : '☆'}
-                </button>
-                <button
-                  onClick={(e) => handleDeleteItem(e, item.id)}
-                  className="bg-transparent border-none cursor-pointer p-1 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-red-400 transition-colors"
-                  aria-label="Ta bort vara"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polyline points="3 6 5 6 21 6" />
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                  </svg>
-                </button>
-              </div>
+                              <button
+                                onClick={() => toggleStarred(list!.id, item.id, item.starred === 1 ? 0 : 1)}
+                                className="bg-transparent border-none cursor-pointer p-1 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-indigo-400 transition-colors"
+                                aria-label={item.starred === 1 ? 'Ta bort favorit' : 'Markera som favorit'}
+                              >
+                                {item.starred === 1 ? '★' : '☆'}
+                              </button>
+                            </div>
             </div>
           ))}
 
@@ -173,22 +156,13 @@ export function ItemsView({ token, list, onBack, user, onLogout }: ItemsViewProp
                       <span className="truncate block text-slate-300 line-through">{item.name}</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        onClick={() => toggleStarred(list!.id, item.id, item.starred === 1 ? 0 : 1)}
-                        className="bg-transparent border-none cursor-pointer p-1 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-indigo-400 transition-colors"
-                      >
-                        {item.starred === 1 ? '★' : '☆'}
-                      </button>
-                      <button
-                        onClick={(e) => handleDeleteItem(e, item.id)}
-                        className="bg-transparent border-none cursor-pointer p-1 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-red-400 transition-colors"
-                      >
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <polyline points="3 6 5 6 21 6" />
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                        </svg>
-                      </button>
-                    </div>
+                                          <button
+                                            onClick={() => toggleStarred(list!.id, item.id, item.starred === 1 ? 0 : 1)}
+                                            className="bg-transparent border-none cursor-pointer p-1 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-indigo-400 transition-colors"
+                                          >
+                                            {item.starred === 1 ? '★' : '☆'}
+                                          </button>
+                                        </div>
                   </div>
                 ))}
               </div>

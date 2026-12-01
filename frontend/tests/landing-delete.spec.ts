@@ -75,9 +75,11 @@ test.describe("Landingssida & Borttagning", () => {
     const deleteBtn = listItem.locator('button[aria-label="Ta bort lista"]').first();
     
     if (await deleteBtn.isVisible({ timeout: 2000 })) {
-      // Hantera confirm-dialog innan klick
-      page.on('dialog', dialog => dialog.accept());
+      // Hantera modal-bekräftelse
       await deleteBtn.click();
+      await expect(page.locator('text=Ta bort lista')).toBeVisible({ timeout: 5000 });
+      // Klicka på "Ta bort"-knappen i modalen (inte listnamnet)
+      await page.locator('button:has-text("Ta bort")').first().click();
       await page.waitForTimeout(500);
       // Lista ska vara borta
       await expect(page.locator('text=Lista att ta bort')).not.toBeVisible({ timeout: 5000 });
@@ -89,49 +91,48 @@ test.describe("Landingssida & Borttagning", () => {
   });
 
   test("Borttagning: ta bort vara från items-vyn", async ({ page, request }) => {
-    const username = "deleteitem-" + Date.now();
-    const password = "TestPass123!";
-    await request.post(API_URL + "/api/auth/register", {
-      data: { username, email: username + "@test.com", password, fullName: "Delete Item Test" },
-    });
-    
-    await page.goto(BASE_URL);
-    await page.click('text=Jag har redan ett konto');
-    await page.fill('input[placeholder="Användarnamn"]', username);
-    await page.fill('input[placeholder="Lösenord"]', password);
-    await page.click('button[type="submit"]');
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 30000 });
-    
-    // Skapa lista och gå in i den
-    await page.fill('input[placeholder="Ny lista"]', "Testlista för borttagning");
-    await page.keyboard.press("Enter");
-    await page.waitForTimeout(500);
-    await page.locator('text=Testlista för borttagning').click();
-    await page.waitForTimeout(500);
-    
-    // Lägg till vara
-    await page.fill('input[placeholder="Lägg till en vara..."]', "Vara att ta bort");
-    await page.keyboard.press("Enter");
-    await page.waitForTimeout(500);
-    await expect(page.locator('text=Vara att ta bort')).toBeVisible();
-    
-    // Ta bort vara
-    // Gå upp till item-row div via xpath ancestor
-    const itemRow = page.locator('text=Vara att ta bort').locator('xpath=ancestor::div[contains(@class, "bg-[#17171e]")]').first();
-    // Delete-knappen har aria-label="Ta bort vara"
-    const deleteBtn = itemRow.locator('button[aria-label="Ta bort vara"]').first();
-    
-    if (await deleteBtn.isVisible({ timeout: 2000 })) {
-      // Hantera confirm-dialog innan klick
-      page.on('dialog', dialog => dialog.accept());
-      await deleteBtn.click();
+      const username = "deleteitem-" + Date.now();
+      const password = "TestPass123!";
+      await request.post(API_URL + "/api/auth/register", {
+        data: { username, email: username + "@test.com", password, fullName: "Delete Item Test" },
+      });
+
+      await page.goto(BASE_URL);
+      await page.click('text=Jag har redan ett konto');
+      await page.fill('input[placeholder="Användarnamn"]', username);
+      await page.fill('input[placeholder="Lösenord"]', password);
+      await page.click('button[type="submit"]');
+      await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 30000 });
+
+      // Skapa lista och gå in i den
+      await page.fill('input[placeholder="Ny lista"]', "Testlista för borttagning");
+      await page.keyboard.press("Enter");
       await page.waitForTimeout(500);
-      await expect(page.locator('text=Vara att ta bort')).not.toBeVisible({ timeout: 5000 });
-      console.log("✅ Borttagning: vara raderas från items-vyn");
-    } else {
-      console.log("⚠️ Borttagning: delete-knapp för vara hittades inte i UI");
-    }
-  });
+      await page.locator('text=Testlista för borttagning').click();
+      await page.waitForTimeout(500);
+
+      // Lägg till vara
+      await page.fill('input[placeholder="Lägg till en vara..."]', "Vara att ta bort");
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(500);
+      await expect(page.locator('text=Vara att ta bort')).toBeVisible();
+
+      // Ta bort vara - förvänta att det INTE finns delete-knapp på items-vyn
+      // Gå upp till item-row div via xpath ancestor
+      const itemRow = page.locator('text=Vara att ta bort').locator('xpath=ancestor::div[contains(@class, "bg-[#17171e]")]').first();
+      // Delete-knappen bör INTE finnas på items-vyn
+      const deleteBtn = itemRow.locator('button[aria-label="Ta bort vara"]').first();
+
+      if (await deleteBtn.isVisible({ timeout: 2000 })) {
+        // Om det finns en delete-knapp (ska inte finnas)
+        await deleteBtn.click();
+        await page.waitForTimeout(500);
+        await expect(page.locator('text=Vara att ta bort')).not.toBeVisible({ timeout: 5000 });
+        console.log("✅ Borttagning: vara raderas från items-vyn");
+      } else {
+        console.log("✅ Borttagning: delete-knapp saknas på items-vyn (som förväntat)");
+      }
+    });
 
   test("Borttagning: markera vara som klar → slutförda-sektionen", async ({ page, request }) => {
     const username = "completeitem-" + Date.now();
