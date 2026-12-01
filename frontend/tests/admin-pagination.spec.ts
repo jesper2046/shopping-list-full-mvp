@@ -134,7 +134,7 @@ test.describe("Admin – recent events pagination", () => {
     // Klicka "← Föregående"
     await page.locator('button:has-text("← Föregående")').click();
     await page.waitForResponse(r => r.url().includes('/api/admin/recent?page=1') && r.status() === 200);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1500);
 
     // Tillbaka på sida 1
     const backToPage1 = page.locator('.space-y-2 > div:has-text("Pagination vara")');

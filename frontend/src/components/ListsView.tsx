@@ -2,13 +2,24 @@ import { useState, KeyboardEvent } from 'react';
 import { useLists } from '../hooks/useLists';
 import { useAuth } from '../hooks/AuthContext';
 import { AddItemFooter } from './AddItemFooter';
-import type { List } from '../types';
+import type { List, User } from '../types';
 
 interface ListsViewProps {
   token: string | null;
   onSelectList: (list: List) => void;
-  user: { username: string; email: string } | null;
+  user: User | null;
   onLogout: () => void;
+}
+
+function getInitials(fullName?: string, username?: string): string {
+  if (fullName) {
+    const parts = fullName.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    return parts[0][0].toUpperCase();
+  }
+  return username?.[0]?.toUpperCase() || '?';
 }
 
 export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProps) {
@@ -42,30 +53,21 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
       {/* Header */}
       <header className="w-full self-stretch px-4 py-4 border-b border-[#2a2a2e]">
         <div className="flex items-center justify-between w-full self-stretch">
-          <div className="flex items-center gap-2">
-            <div className="border-2 border-indigo-600 text-white rounded-full flex items-center justify-center w-10 h-10 text-sm font-bold" onClick={(e) => { e.stopPropagation(); window.location.reload(); }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M9 11l3 3L22 4" />
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-              </svg>
-            </div>
-            <h1 className="text-xl font-bold text-indigo-400">The List</h1>
-          </div>
           <div className="flex items-center gap-3">
-            {/* User menu */}
+            {/* User avatar - larger, round, purple with initials */}
             <div className="relative">
               <button
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-[#17171e] transition-colors"
+                className="p-1 rounded-full hover:bg-[#17171e] transition-colors"
                 onClick={(e) => { e.stopPropagation(); setShowUserMenu(!showUserMenu); }}
                 aria-label="Användarmeny"
               >
-                <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
-                  {user?.username?.[0].toUpperCase() || '?'}
+                <div className="w-7 h-7 rounded-full bg-[#6B0043] flex items-center justify-center text-white font-normal text-[10px]">
+                  {getInitials(user?.full_name, user?.username)}
                 </div>
               </button>
 
               {showUserMenu && (
-                <div className="absolute right-0 mt-2 w-48 bg-[#17171e] border border-[#2a2a2e] rounded-xl shadow-lg overflow-hidden z-50">
+                <div className="absolute left-0 mt-2 w-48 bg-[#17171e] border border-[#2a2a2e] rounded-xl shadow-lg overflow-hidden z-50">
                   <div className="px-4 py-3 border-b border-[#2a2a2e]">
                     <p className="font-semibold text-white text-sm">{user?.username}</p>
                     <p className="text-xs text-slate-300 flex items-center gap-1">
@@ -77,6 +79,9 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
                 </div>
               )}
             </div>
+          </div>
+          <div className="flex items-center gap-3">
+            {/* Empty - user menu moved to left */}
           </div>
         </div>
       </header>
