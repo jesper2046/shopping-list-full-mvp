@@ -95,12 +95,6 @@ export function AdminView({ token, user, onLogout }: AdminViewProps) {
       <header className="w-full self-stretch px-4 py-4 border-b border-[#2a2a2e]">
         <div className="flex items-center justify-between w-full self-stretch">
           <div className="flex items-center gap-2">
-            <div className="border-2 border-indigo-600 text-white rounded-full flex items-center justify-center w-10 h-10 text-sm font-bold" onClick={(e) => { e.stopPropagation(); window.location.reload(); }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M9 11l3 3L22 4" />
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-              </svg>
-            </div>
             <h1 className="text-xl font-bold text-indigo-400">Admin – dashboard</h1>
           </div>
           <div className="flex items-center gap-3">
