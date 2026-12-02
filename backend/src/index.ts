@@ -377,6 +377,38 @@ async function init() {
     res.json({ ok: true });
   });
 
+  // === Search endpoints ===
+  app.get('/api/search', authenticate, async (req: any, res: any) => {
+    const q = String(req.query.q || '').trim();
+    if (!q) {
+      return res.json({ results: [] });
+    }
+    const rows: any[] = await query(
+      `SELECT li.id, li.name, li.completed, li.starred, li.created_at, li.list_id,
+              l.name as list_name
+       FROM list_items li
+       JOIN lists l ON l.id = li.list_id
+       WHERE l.id IN (
+         SELECT id FROM lists WHERE owner_id = $1
+         UNION
+         SELECT list_id FROM list_members WHERE user_id = $1
+       )
+       AND li.name ILIKE $2
+       ORDER BY li.created_at DESC
+       LIMIT 50`,
+      [req.userId!, `%${q}%`]
+    );
+    res.json({ results: rows.map((r: any) => ({
+      id: r.id,
+      name: r.name,
+      completed: r.completed ? 1 : 0,
+      starred: r.starred ? 1 : 0,
+      created_at: r.created_at,
+      list_id: r.list_id,
+      list_name: r.list_name,
+    })) });
+  });
+
   async function authenticate(req: any, res: any, next: any) {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {

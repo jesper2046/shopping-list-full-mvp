@@ -31,6 +31,11 @@ export interface Item {
   starred: 0 | 1;
   created_at: string;
   created_by?: number;
+  list_name?: string;
+}
+
+export interface SearchResult extends Item {
+  list_name: string;
 }
 
 export interface Pagination {

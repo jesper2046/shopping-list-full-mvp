@@ -5,6 +5,7 @@ import { LoginForm } from './components/LoginForm';
 import { RegisterForm } from './components/RegisterForm';
 import { ListsView } from './components/ListsView';
 import { ItemsView } from './components/ItemsView';
+import { SearchView } from './components/SearchView';
 import { AdminView } from './components/admin/AdminView';
 import { Layout } from './components/Layout';
 import './index.css';
@@ -12,6 +13,7 @@ import './index.css';
 function AppContent() {
   const { token, user, view, setView, logout } = useAuth();
   const [selectedList, setSelectedList] = useState<{ id: number; name: string; is_owner?: boolean } | null>(null);
+  const [searchResult, setSearchResult] = useState<{ id: number; name: string; list_id: number; list_name: string } | null>(null);
   const prevViewRef = useRef(view);
 
   // Wrap setView to track previous view
@@ -27,6 +29,7 @@ function AppContent() {
       view !== 'landing' &&
       view !== 'login' &&
       view !== 'register' &&
+      view !== 'search' &&
       prevViewRef.current !== 'register' &&
       prevViewRef.current !== 'login'
     ) {
@@ -48,6 +51,12 @@ function AppContent() {
 
   const handleSelectList = (list: { id: number; name: string; is_owner?: boolean }) => {
     setSelectedList(list);
+    setViewWrapper('items');
+  };
+
+  const handleSelectSearchResult = (result: { id: number; name: string; list_id: number; list_name: string }) => {
+    setSearchResult(result);
+    setSelectedList({ id: result.list_id, name: result.list_name });
     setViewWrapper('items');
   };
 
@@ -80,6 +89,13 @@ function AppContent() {
           onSelectList={handleSelectList}
           user={user}
           onLogout={handleLogout}
+          onSearch={() => setView('search')}
+        />)}
+
+      {token && view === 'search' && (
+        <SearchView
+          onClose={() => setView('lists')}
+          onSelectResult={handleSelectSearchResult}
         />)}
 
       {token && view === 'items' && selectedList && (

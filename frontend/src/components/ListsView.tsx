@@ -11,6 +11,7 @@ interface ListsViewProps {
   onSelectList: (list: List) => void;
   user: User | null;
   onLogout: () => void;
+  onSearch: () => void;
 }
 
 function getInitials(fullName?: string, username?: string): string {
@@ -24,7 +25,7 @@ function getInitials(fullName?: string, username?: string): string {
   return username?.[0]?.toUpperCase() || '?';
 }
 
-export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProps) {
+export function ListsView({ token, onSelectList, user, onLogout, onSearch }: ListsViewProps) {
   const { lists, loading, createList, deleteList } = useLists();
   const { logout } = useAuth();
   const [newListName, setNewListName] = useState('');
@@ -115,7 +116,17 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
             )}
           </div>
           <div className="flex items-center gap-3">
-            {/* Empty - user menu moved to left */}
+            {/* Sök - förstoringsglas enligt mockup */}
+            <button
+              onClick={onSearch}
+              className="p-1 rounded-lg hover:bg-[#2a2a2e] transition-colors text-slate-400 hover:text-white"
+              aria-label="Sök"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+            </button>
           </div>
         </div>
       </header>

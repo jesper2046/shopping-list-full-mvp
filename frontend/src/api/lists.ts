@@ -47,3 +47,6 @@ export const removeListMember = (listId: number, userId: number) =>
   fetchApi<{ ok: boolean }>(`/api/lists/${listId}/members/${userId}`, {
     method: 'DELETE',
   });
+
+export const searchItems = (q: string) =>
+  fetchApi<{ results: SearchResult[] }>(`/api/search?q=${encodeURIComponent(q)}`);

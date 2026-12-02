@@ -5,8 +5,8 @@ import type { User } from '../types';
 interface AuthContextType {
   token: string | null;
   user: User | null;
-  view: 'landing' | 'login' | 'register' | 'lists' | 'items' | 'admin';
-  setView: (view: 'landing' | 'login' | 'register' | 'lists' | 'items' | 'admin') => void;
+  view: 'landing' | 'login' | 'register' | 'lists' | 'items' | 'search' | 'admin';
+  setView: (view: 'landing' | 'login' | 'register' | 'lists' | 'items' | 'search' | 'admin') => void;
   login: (username: string, password: string) => Promise<User | null>;
   register: (data: { username: string; email: string; password: string; fullName: string }) => Promise<User | null>;
   logout: () => void;
@@ -17,7 +17,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
   const [user, setUser] = useState<User | null>(null);
-  const [view, setView] = useState<'landing' | 'login' | 'register' | 'lists' | 'items' | 'admin'>('landing');
+  const [view, setView] = useState<'landing' | 'login' | 'register' | 'lists' | 'items' | 'search' | 'admin'>('landing');
   const [isAuthFlow, setIsAuthFlow] = useState(false);
 
   useEffect(() => {
