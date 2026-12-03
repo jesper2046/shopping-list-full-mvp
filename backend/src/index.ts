@@ -7,6 +7,7 @@ import { Pool } from 'pg';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
+import bcrypt from 'bcrypt';
 import { Umzug } from 'umzug';
 
 declare module 'express-serve-static-core' {
@@ -35,8 +36,8 @@ app.use((req: any, res: any, next: any) => {
   next();
 });
 
-function hashPassword(password: string): string {
-  return crypto.createHash('sha256').update(password).digest('hex');
+async function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, 12);
 }
 
 function generateToken(): string {
@@ -130,7 +131,7 @@ async function init() {
       return res.status(400).json({ error: 'Username, email and password required' });
     }
     try {
-      const passwordHash = hashPassword(password);
+      const passwordHash = await hashPassword(password);
       const userRows: any[] = await query(
         'INSERT INTO users (username, email, password_hash, full_name) VALUES ($1, $2, $3, $4) RETURNING id',
         [username, email, passwordHash, fullName || null]
@@ -163,7 +164,25 @@ async function init() {
       [username]
     );
     const row = rows[0];
-    if (!row || row.password_hash !== hashPassword(password)) {
+    if (!row) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+    let passwordValid = false;
+    try {
+      passwordValid = await bcrypt.compare(password, row.password_hash);
+    } catch {
+      passwordValid = false;
+    }
+    // Fallback för befintliga SHA256-hashade lösenord — byt till bcrypt vid nästa inloggning
+    if (!passwordValid) {
+      const sha256Hash = crypto.createHash('sha256').update(password).digest('hex');
+      if (row.password_hash === sha256Hash) {
+        passwordValid = true;
+        const newHash = await bcrypt.hash(password, 12);
+        await query('UPDATE users SET password_hash = $1 WHERE id = $2', [newHash, row.id]);
+      }
+    }
+    if (!passwordValid) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
     await query('DELETE FROM sessions WHERE user_id = $1', [row.id]);
