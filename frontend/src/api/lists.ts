@@ -1,5 +1,5 @@
 import { fetchApi } from './client';
-import type { List, Item, Member } from '../types';
+import type { List, Item, Member, SearchResult } from '../types';
 
 export const getLists = () => fetchApi<{ lists: List[] }>('/api/lists');
 

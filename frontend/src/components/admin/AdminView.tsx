@@ -6,6 +6,7 @@ import { AdminRecent } from './AdminRecent';
 import { AdminUsers } from './AdminUsers';
 import { AdminLists } from './AdminLists';
 import { AdminItems } from './AdminItems';
+import { UserModal } from '../UserModal';
 import type { AdminTab } from '../../types';
 
 interface AdminViewProps {
@@ -37,7 +38,7 @@ export function AdminView({ token, user, onLogout }: AdminViewProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>('stats');
   const [loadedTabs, setLoadedTabs] = useState<Set<AdminTab>>(new Set());
   const [loadingTabs, setLoadingTabs] = useState<Set<AdminTab>>(new Set());
-  const [showUserMenu, setShowUserMenu] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   // Ref för att spåra tidigare loading-tillstånd per nyckel utan att trigga re-renders
   const prevLoadingRef = useRef<Record<string, boolean>>({});
@@ -86,7 +87,7 @@ export function AdminView({ token, user, onLogout }: AdminViewProps) {
   const handleLogout = () => {
     logout();
     onLogout();
-    setShowUserMenu(false);
+    setUserMenuOpen(false);
   };
 
   return (
@@ -98,31 +99,15 @@ export function AdminView({ token, user, onLogout }: AdminViewProps) {
             <h1 className="text-xl font-bold text-indigo-400">Admin – dashboard</h1>
           </div>
           <div className="flex items-center gap-3">
-            {/* User menu */}
-            <div className="relative">
-              <button
-                className="flex items-center gap-2 p-2 rounded-lg hover:bg-[#17171e] transition-colors"
-                onClick={(e) => { e.stopPropagation(); setShowUserMenu(!showUserMenu); }}
-                aria-label="Användarmeny"
-              >
-                <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
-                  {user?.username?.[0].toUpperCase() || 'A'}
-                </div>
-              </button>
-
-              {showUserMenu && (
-                <div className="absolute right-0 mt-2 w-48 bg-[#17171e] border border-[#2a2a2e] rounded-xl shadow-lg overflow-hidden z-50">
-                  <div className="px-4 py-3 border-b border-[#2a2a2e]">
-                    <p className="font-semibold text-white text-sm">{user?.username}</p>
-                    <p className="text-xs text-slate-300 flex items-center gap-1">
-                      <span className="font-medium">Email:</span>
-                      <span>{user?.email}</span>
-                    </p>
-                  </div>
-                  <button className="w-full px-4 py-2 text-left text-red-400 font-medium text-sm hover:bg-[#17171e] transition-colors rounded-lg border border-[#2a2a2e] hover:border-red-400 text-center" onClick={handleLogout}>Logga ut</button>
-                </div>
-              )}
-            </div>
+            <button
+              onClick={() => setUserMenuOpen(true)}
+              className="flex items-center gap-2 p-2 rounded-lg hover:bg-[#17171e] transition-colors"
+              aria-label="Användarmeny"
+            >
+              <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
+                {user?.username?.[0].toUpperCase() || 'A'}
+              </div>
+            </button>
           </div>
         </div>
       </header>
@@ -187,6 +172,15 @@ export function AdminView({ token, user, onLogout }: AdminViewProps) {
           />
         )}
       </main>
+      {userMenuOpen && (
+        <UserModal
+          isOpen={userMenuOpen}
+          onClose={() => setUserMenuOpen(false)}
+          onLogout={handleLogout}
+          username={user?.username ?? null}
+          email={user?.email ?? null}
+        />
+      )}
     </div>
   );
 }

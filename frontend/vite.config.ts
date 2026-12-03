@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     port: 5173,
     host: '0.0.0.0',
-    allowedHosts: ['buf-claimed-event-tolerance.trycloudflare.com'],
+    allowedHosts: ['advisor-creature-farmers-typically.trycloudflare.com'],
     proxy: {
       '/api': 'http://localhost:8000',
     },

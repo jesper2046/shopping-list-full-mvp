@@ -13,7 +13,6 @@ import './index.css';
 function AppContent() {
   const { token, user, view, setView, logout } = useAuth();
   const [selectedList, setSelectedList] = useState<{ id: number; name: string; is_owner?: boolean } | null>(null);
-  const [searchResult, setSearchResult] = useState<{ id: number; name: string; list_id: number; list_name: string } | null>(null);
   const prevViewRef = useRef(view);
 
   // Wrap setView to track previous view
@@ -55,7 +54,6 @@ function AppContent() {
   };
 
   const handleSelectSearchResult = (result: { id: number; name: string; list_id: number; list_name: string }) => {
-    setSearchResult(result);
     setSelectedList({ id: result.list_id, name: result.list_name });
     setViewWrapper('items');
   };
@@ -100,10 +98,8 @@ function AppContent() {
 
       {token && view === 'items' && selectedList && (
         <ItemsView
-          token={token}
           list={selectedList}
           onBack={handleBackFromItems}
-          user={user}
           onLogout={handleLogout}
         />)}
 
