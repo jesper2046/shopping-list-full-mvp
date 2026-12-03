@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { ChangePasswordModal } from './ChangePasswordModal';
+
 interface UserModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -16,6 +19,7 @@ export function UserModal({ isOpen, onClose, onLogout, username, email, fullName
     }
     return username?.[0]?.toUpperCase() || '?';
   })();
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
 
   if (!isOpen) return null;
 
@@ -60,12 +64,25 @@ export function UserModal({ isOpen, onClose, onLogout, username, email, fullName
 
         <div className="mt-8 flex flex-col gap-2 w-full">
           <button
+            onClick={() => setChangePasswordOpen(true)}
+            className="w-full px-4 py-3.5 rounded-xl bg-[#17171e] border border-[#2a2a2e] text-white text-base font-medium hover:bg-[#2a2a2e] transition-colors"
+          >
+            Byt lösenord
+          </button>
+          <button
             onClick={onLogout}
             className="w-full px-4 py-4 rounded-xl bg-[#6B0043] text-white text-lg font-medium hover:bg-[#8B0063] transition-colors"
           >
             Logga ut
           </button>
         </div>
+
+        {changePasswordOpen && (
+          <ChangePasswordModal
+            isOpen={changePasswordOpen}
+            onClose={() => setChangePasswordOpen(false)}
+          />
+        )}
       </div>
     </div>
   );

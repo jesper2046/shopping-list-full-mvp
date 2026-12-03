@@ -3,6 +3,7 @@ dotenv.config();
 
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { Pool } from 'pg';
 import path from 'path';
 import fs from 'fs';
@@ -29,6 +30,7 @@ const pool = new Pool({
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 app.use((req: any, res: any, next: any) => {
   if (req.body && Object.keys(req.body).length > 0) {
     console.log('BODY:', req.path, JSON.stringify(req.body));
@@ -193,12 +195,63 @@ async function init() {
       [token, row.id, expiresAt]
     );
     await query('UPDATE users SET last_login = NOW() WHERE id = $1', [row.id]);
+    // Sätt session-token som httpOnly-cookie för persistent inloggning
+    res.setHeader(
+      'Set-Cookie',
+      `token=${token}; HttpOnly; Path=/; Max-Age=${7 * 24 * 60 * 60}${process.env.NODE_ENV === 'production' ? '; Secure; SameSite=None' : ''}`
+    );
     res.json({ token, user: { id: row.id, username: row.username } });
   });
 
   app.post('/api/auth/logout', authenticate, async (req: any, res: any) => {
-    const token = (req.headers.authorization as string).substring(7);
-    await query('DELETE FROM sessions WHERE token = $1', [token]);
+    const authHeader = req.headers.authorization;
+    let token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    if (!token && req.headers.cookie) {
+      const cookieMatch = req.headers.cookie.match(/token=([^;]+)/);
+      if (cookieMatch) token = cookieMatch[1];
+    }
+    if (token) {
+      await query('DELETE FROM sessions WHERE token = $1', [token]);
+    }
+    // Rensa cookien
+    res.setHeader(
+      'Set-Cookie',
+      'token=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax'
+    );
+    res.json({ ok: true });
+  });
+
+  app.post('/api/auth/change-password', authenticate, async (req: any, res: any) => {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: 'Båda lösenorden krävs' });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: 'Nytt lösenord måste vara minst 6 tecken' });
+    }
+    const rows = await query('SELECT password_hash FROM users WHERE id = $1', [req.userId]);
+    const row = rows[0];
+    if (!row) {
+      return res.status(404).json({ error: 'Användare hittades inte' });
+    }
+    let passwordValid = false;
+    try {
+      passwordValid = await bcrypt.compare(currentPassword, row.password_hash);
+    } catch {
+      passwordValid = false;
+    }
+    // Fallback för befintliga SHA256-hashade lösenord
+    if (!passwordValid) {
+      const sha256Hash = crypto.createHash('sha256').update(currentPassword).digest('hex');
+      if (row.password_hash === sha256Hash) {
+        passwordValid = true;
+      }
+    }
+    if (!passwordValid) {
+      return res.status(401).json({ error: 'Nuvarande lösenord är felaktigt' });
+    }
+    const newHash = await bcrypt.hash(newPassword, 12);
+    await query('UPDATE users SET password_hash = $1 WHERE id = $2', [newHash, req.userId]);
     res.json({ ok: true });
   });
 
@@ -300,10 +353,17 @@ async function init() {
     if (!(await hasListAccess(listId, req.userId!))) {
       return res.status(403).json({ error: 'Access denied' });
     }
-    const { completed, starred } = req.body;
+    const { completed, starred, name } = req.body;
     const updates: string[] = [];
     const params: any[] = [];
     let paramIndex = 1;
+    if (name !== undefined) {
+      if (!name.trim()) {
+        return res.status(400).json({ error: 'Item name cannot be empty' });
+      }
+      updates.push(`name = $${paramIndex++}`);
+      params.push(name.trim());
+    }
     if (completed !== undefined) {
       updates.push(`completed = $${paramIndex++}`);
       params.push(completed);
@@ -430,10 +490,12 @@ async function init() {
 
   async function authenticate(req: any, res: any, next: any) {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    let token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    // Fallback: läs token från httpOnly-cookie via cookie-parser
+    if (!token && req.cookies?.token) token = req.cookies.token;
+    if (!token) {
       return res.status(401).json({ error: 'Authentication required' });
     }
-    const token = authHeader.substring(7);
     const rows: any[] = await query(
       'SELECT user_id FROM sessions WHERE token = $1 AND expires_at > NOW()',
       [token]
@@ -456,10 +518,12 @@ async function init() {
   // === Admin endpoints ===
   async function isAdmin(req: any, res: any, next: any) {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    let token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    // Fallback: läs token från httpOnly-cookie via cookie-parser
+    if (!token && req.cookies?.token) token = req.cookies.token;
+    if (!token) {
       return res.status(401).json({ error: 'Authentication required' });
     }
-    const token = authHeader.substring(7);
     const rows: any[] = await query(
       'SELECT u.id, u.username FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = $1 AND s.expires_at > NOW()',
       [token]

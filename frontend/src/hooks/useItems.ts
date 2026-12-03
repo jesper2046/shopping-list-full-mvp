@@ -10,6 +10,7 @@ interface UseItemsReturn {
   toggleItem: (listId: number, itemId: number, completed: 0 | 1) => Promise<void>;
   toggleStarred: (listId: number, itemId: number, starred: 0 | 1) => Promise<void>;
   deleteItem: (listId: number, itemId: number) => Promise<void>;
+  updateItem: (listId: number, itemId: number, data: { completed?: 0 | 1; starred?: 0 | 1; name?: string }) => Promise<void>;
 }
 
 const getToken = () => localStorage.getItem('token');
@@ -63,5 +64,5 @@ export function useItems(): UseItemsReturn {
     setItems((prev) => prev.filter((item) => item.id !== itemId));
   }, []);
 
-  return { items, loading, loadItems, addItem, toggleItem, toggleStarred, deleteItem };
+  return { items, loading, loadItems, addItem, toggleItem, toggleStarred, deleteItem, updateItem };
 }

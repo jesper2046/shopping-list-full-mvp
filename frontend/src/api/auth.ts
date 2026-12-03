@@ -19,3 +19,9 @@ export const register = (data: {
   });
 
 export const me = () => fetchApi<{ user: User }>('/api/auth/me');
+
+export const changePassword = (currentPassword: string, newPassword: string) =>
+  fetchApi<{ ok: boolean }>('/api/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
