@@ -681,6 +681,23 @@ async function init() {
     });
   });
 
+  // Test-only endpoint: truncate all test data tables
+  if (process.env.NODE_ENV !== 'production') {
+    app.post('/api/_test/cleanup', async (_req: any, res: any) => {
+      try {
+        await query('TRUNCATE list_items, list_members, lists, users, sessions RESTART IDENTITY CASCADE');
+        // Re-create admin user after cleanup
+        const bcrypt = await import('bcrypt');
+        const adminHash = await bcrypt.hash('admin', 12);
+        await query('INSERT INTO users (username, email, password_hash, full_name) VALUES ($1, $2, $3, $4) ON CONFLICT (username) DO NOTHING', ['admin', 'admin@local', adminHash, 'Admin User']);
+        res.json({ ok: true });
+      } catch (err: any) {
+        console.error('Test cleanup failed:', err);
+        res.status(500).json({ error: err.message });
+      }
+    });
+  }
+
   const frontendDist = path.join(__dirname, '..', '..', 'frontend', 'dist');
   app.use(express.static(frontendDist));
 

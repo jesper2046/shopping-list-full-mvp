@@ -1,37 +1,18 @@
 // E2E-tester för sökning av uppgifter över alla listor
 // Kör med: npx playwright test tests/search.spec.ts
 
-import { test, expect } from "@playwright/test";
-
-const BASE_URL = "http://localhost:5173";
-const API_URL = "http://localhost:8000";
-
-async function registerAndLogin(page: any, request: any, prefix: string) {
-  const username = prefix + "-" + Date.now();
-  const password = "TestPass123!";
-
-  const reg = await request.post(API_URL + "/api/auth/register", {
-    data: { username, email: username + "@test.com", password, fullName: "Test User" },
-  });
-  expect(reg.ok()).toBeTruthy();
-
-  const login = await request.post(API_URL + "/api/auth/login", {
-    data: { username, password },
-  });
-  expect(login.ok()).toBeTruthy();
-  const data = await login.json();
-
-  await page.goto(BASE_URL);
-  await page.evaluate((t: string) => localStorage.setItem("token", t), data.token);
-  await page.reload();
-
-  return { username, token: data.token };
-}
+import { test, expect } from "./fixtures/auth";
 
 test.describe("Sökning av uppgifter", () => {
 
-  test("användare kan söka efter uppgifter i alla listor och se vilket lista de tillhör", async ({ page, request }) => {
-    await registerAndLogin(page, request, "search-user");
+  test.beforeEach(async ({ page, auth }) => {
+    await auth.cleanupDb();
+    await page.goto("/");
+    await auth.clearAuth();
+  });
+
+  test("användare kan söka efter uppgifter i alla listor och se vilket lista de tillhör", async ({ page, auth }) => {
+    await auth.registerUser({ username: "search-user-" + Date.now(), email: "search-user@test.com", password: "TestPass123!", fullName: "Test User" });
 
     // Skapa två listor med varor
     await page.fill('input[placeholder="Ny lista"]', "Handla mat");
@@ -52,7 +33,7 @@ test.describe("Sökning av uppgifter", () => {
     // Gå tillbaka till listvyn - vänta på att "Ny lista" input dyker upp
     await page.locator('button[aria-label="Tillbaka till listor"]').click({ force: true });
     await page.waitForTimeout(2000);
-    
+
     // Om vi inte är på listvyn, försök via JavaScript
     const listaInputVisible = await page.locator('input[placeholder="Ny lista"]').isVisible();
     if (!listaInputVisible) {
@@ -120,8 +101,8 @@ test.describe("Sökning av uppgifter", () => {
     console.log("✅ Användare kan söka efter uppgifter och se vilket lista de tillhör");
   });
 
-  test("sökning utan träffar visar inga träffar-meddelande", async ({ page, request }) => {
-    await registerAndLogin(page, request, "search-empty");
+  test("sökning utan träffar visar inga träffar-meddelande", async ({ page, auth }) => {
+    await auth.registerUser({ username: "search-empty-" + Date.now(), email: "search-empty@test.com", password: "TestPass123!", fullName: "Test User" });
 
     // Skapa en lista utan varor
     await page.fill('input[placeholder="Ny lista"]', "Tom lista");

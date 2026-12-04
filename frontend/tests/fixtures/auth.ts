@@ -12,11 +12,17 @@ interface TestFixtures {
     loginAsUser: (username?: string) => Promise<AuthState>;
     registerUser: (data: { username: string; email: string; password: string; fullName: string }) => Promise<AuthState>;
     clearAuth: () => Promise<void>;
+    cleanupDb: () => Promise<void>;
   };
 }
 
 export const test = base.extend<TestFixtures>({
   auth: async ({ page, request }, use) => {
+    const cleanupDb = async () => {
+      const resp = await request.post(`${API_URL}/api/_test/cleanup`);
+      expect(resp.ok()).toBeTruthy();
+    };
+
     const loginAsAdmin = async () => {
       const login = await request.post(`${API_URL}/api/auth/login`, {
         data: { username: 'admin', password: 'admin' },
@@ -33,7 +39,7 @@ export const test = base.extend<TestFixtures>({
     const loginAsUser = async (username?: string) => {
       const user = username || `testuser-${Date.now()}`;
       const password = 'TestPass123!';
-      
+
       const reg = await request.post(`${API_URL}/api/auth/register`, {
         data: { username, email: `${user}@test.com`, password, fullName: 'Test User' },
       });
@@ -41,7 +47,7 @@ export const test = base.extend<TestFixtures>({
         const body = await reg.json();
         if (!body.error?.includes('already registered')) throw new Error(`Registration failed: ${body.error}`);
       }
-      
+
       const login = await request.post(`${API_URL}/api/auth/login`, {
         data: { username, password },
       });
@@ -71,7 +77,7 @@ export const test = base.extend<TestFixtures>({
       await page.waitForLoadState('networkidle');
     };
 
-    await use({ loginAsAdmin, loginAsUser, registerUser, clearAuth });
+    await use({ loginAsAdmin, loginAsUser, registerUser, clearAuth, cleanupDb });
   },
 });
 

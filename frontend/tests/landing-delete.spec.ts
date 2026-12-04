@@ -1,19 +1,14 @@
 // E2E-tester för landningssida och borttagning
 // Kör med: npx playwright test tests/landing-delete.spec.ts
 
-import { test, expect } from "@playwright/test";
-
-const BASE_URL = "http://localhost:5173";
-const API_URL = "http://localhost:8000";
+import { test, expect } from "./fixtures/auth";
 
 test.describe("Landingssida & Borttagning", () => {
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto(BASE_URL);
-    await page.waitForTimeout(1000);
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
-    await page.waitForTimeout(500);
+  test.beforeEach(async ({ page, auth }) => {
+    await auth.cleanupDb();
+    await page.goto("/");
+    await auth.clearAuth();
   });
 
   test("Landingssida: visar hero, CTA-knappar, ingen dark mode toggle", async ({ page }) => {
@@ -35,7 +30,7 @@ test.describe("Landingssida & Borttagning", () => {
     await expect(page.locator('input[placeholder="E-post"]')).toBeVisible();
     
     // Tillbaka till landing (ingen back-knapp, men vi kan navigera)
-    await page.goto(BASE_URL);
+    await page.goto("/");
     await expect(page.locator('text=The List')).toBeVisible();
     
     // Klicka "Jag har redan ett konto" → login-vy
@@ -50,12 +45,12 @@ test.describe("Landingssida & Borttagning", () => {
     // Skapa test-användare via API
     const username = "deletetest-" + Date.now();
     const password = "TestPass123!";
-    await request.post(API_URL + "/api/auth/register", {
+    await request.post("/api/auth/register", {
       data: { username, email: username + "@test.com", password, fullName: "Delete Test" },
     });
 
     // Logga in via UI
-    await page.goto(BASE_URL);
+    await page.goto("/");
     await page.click('text=Jag har redan ett konto');
     await page.fill('input[placeholder="Användarnamn"]', username);
     await page.fill('input[placeholder="Lösenord"]', password);
@@ -84,11 +79,11 @@ test.describe("Landingssida & Borttagning", () => {
   test("Borttagning: ta bort vara från items-vyn", async ({ page, request }) => {
       const username = "deleteitem-" + Date.now();
       const password = "TestPass123!";
-      await request.post(API_URL + "/api/auth/register", {
+      await request.post("/api/auth/register", {
         data: { username, email: username + "@test.com", password, fullName: "Delete Item Test" },
       });
 
-      await page.goto(BASE_URL);
+      await page.goto("/");
       await page.click('text=Jag har redan ett konto');
       await page.fill('input[placeholder="Användarnamn"]', username);
       await page.fill('input[placeholder="Lösenord"]', password);
@@ -124,11 +119,11 @@ test.describe("Landingssida & Borttagning", () => {
   test("Borttagning: markera vara som klar → slutförda-sektionen", async ({ page, request }) => {
     const username = "completeitem-" + Date.now();
     const password = "TestPass123!";
-    await request.post(API_URL + "/api/auth/register", {
+    await request.post("/api/auth/register", {
       data: { username, email: username + "@test.com", password, fullName: "Complete Test" },
     });
     
-    await page.goto(BASE_URL);
+    await page.goto("/");
     await page.click('text=Jag har redan ett konto');
     await page.fill('input[placeholder="Användarnamn"]', username);
     await page.fill('input[placeholder="Lösenord"]', password);

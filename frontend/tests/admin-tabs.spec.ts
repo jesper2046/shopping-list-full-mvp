@@ -32,6 +32,31 @@ test.describe("Admin – tabs: Users, Lists, Items", () => {
     expect(loginAdmin.ok()).toBeTruthy();
     const adminBody = await loginAdmin.json();
     adminToken = adminBody.token;
+
+    // Seed test data for pagination tests (users, lists, items)
+    for (let i = 1; i <= 25; i++) {
+      const userRes = await request.post(API_URL + "/api/auth/register", {
+        data: { username: `seeduser${i}`, email: `seeduser${i}@test.com`, password: "TestPass123!", fullName: `Seed User ${i}` },
+      });
+      if (!userRes.ok()) continue;
+      const userBody = await userRes.json();
+      const token = userBody.token;
+      // Create list
+      const listRes = await request.post(API_URL + "/api/lists", {
+        headers: { Authorization: "Bearer " + token },
+        data: { name: `Seed Lista ${i}` },
+      });
+      if (!listRes.ok()) continue;
+      const listBody = await listRes.json();
+      // Create items
+      for (let j = 1; j <= 3; j++) {
+        await request.post(API_URL + `/api/lists/${listBody.id}/items`, {
+          headers: { Authorization: "Bearer " + token },
+          data: { name: `Seed Vara ${i}-${j}` },
+        });
+      }
+    }
+    console.log("✅ Admin test data seeded (25 users, 25 lists, 75 items)");
   });
 
   test("API: Users pagination direkt mot backend", async ({ request }) => {
