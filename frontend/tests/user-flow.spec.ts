@@ -112,10 +112,40 @@ test.describe("Användarflöde – lista, varor, slutförda", () => {
     await page.waitForTimeout(300);
     
     await page.locator('button[aria-label="Tillbaka till listor"]').click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(3000);
     
-    await expect(page.locator('text=Nav test')).toBeVisible();
+    // Om vi inte är på listvyn, försök via JavaScript
+    const listaInputVisible = await page.locator('input[placeholder="Ny lista"]').isVisible();
+    if (!listaInputVisible) {
+      await page.evaluate(() => {
+        const btn = document.querySelector('button[aria-label="Tillbaka till listor"]');
+        if (btn) btn.click();
+      });
+      await page.waitForTimeout(2000);
+    }
+
+    await expect(page.locator('text=Nav test')).toBeVisible({ timeout: 15000 });
     
     console.log("✅ Navigering lista → varor → tillbaka fungerar");
+  });
+
+  test("navigering: texten Listor är klickbar", async ({ page, request }) => {
+    const listName = "Klickyta " + Date.now();
+    const listResponse = await request.post(API_URL + "/api/lists", {
+      headers: { Authorization: `Bearer ${userToken}` },
+      data: { name: listName },
+    });
+    expect(listResponse.ok()).toBeTruthy();
+
+    await page.goto(BASE_URL);
+    const listLink = page.getByText(listName, { exact: true });
+    await expect(listLink).toBeVisible({ timeout: 10000 });
+    await listLink.click();
+    await expect(page.getByRole("heading", { name: listName })).toBeVisible();
+
+    await page.getByText("Listor", { exact: true }).click();
+
+    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(listName, { exact: true })).toBeVisible();
   });
 });

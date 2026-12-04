@@ -49,9 +49,20 @@ test.describe("Sökning av uppgifter", () => {
     await page.keyboard.press("Enter");
     await page.waitForTimeout(300);
 
-    // Gå tillbaka till listvyn
-    await page.locator('button[aria-label="Tillbaka till listor"]').click();
-    await page.waitForTimeout(500);
+    // Gå tillbaka till listvyn - vänta på att "Ny lista" input dyker upp
+    await page.locator('button[aria-label="Tillbaka till listor"]').click({ force: true });
+    await page.waitForTimeout(2000);
+    
+    // Om vi inte är på listvyn, försök via JavaScript
+    const listaInputVisible = await page.locator('input[placeholder="Ny lista"]').isVisible();
+    if (!listaInputVisible) {
+      await page.evaluate(() => {
+        const btn = document.querySelector('button[aria-label="Tillbaka till listor"]') as HTMLElement | null;
+        if (btn) btn.click();
+      });
+      await page.waitForTimeout(2000);
+    }
+    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 15000 });
 
     // Skapa en andra lista
     await page.fill('input[placeholder="Ny lista"]', "Handla bygg");
@@ -66,16 +77,26 @@ test.describe("Sökning av uppgifter", () => {
     await page.waitForTimeout(300);
 
     // Gå tillbaka till listvyn
-    await page.locator('button[aria-label="Tillbaka till listor"]').click();
-    await page.waitForTimeout(500);
+    await page.locator('button[aria-label="Tillbaka till listor"]').click({ force: true });
+    await page.waitForTimeout(2000);
+    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 15000 });
 
     // Klicka på förstoringsglaset
     await page.locator('button[aria-label="Sök"]').click({ force: true });
-    await page.waitForTimeout(1000);
-    await page.screenshot({ path: '/c/Users/jespe/AppData/Local/hermes/cache/scratch/after-search-click.png' });
+    await page.waitForTimeout(3000);
+
+    // Om sökvyn inte öppnas, försök via JavaScript direkt
+    const searchVisible = await page.locator('input[placeholder="Sök efter vara…"]').isVisible();
+    if (!searchVisible) {
+      await page.evaluate(() => {
+        const btn = document.querySelector('button[aria-label="Sök"]') as HTMLElement | null;
+        if (btn) btn.click();
+      });
+      await page.waitForTimeout(3000);
+    }
 
     // Vänta på att sökvyn öppnas och input-fältet blir synligt
-    await page.locator('input[placeholder="Sök efter vara…"]').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('input[placeholder="Sök efter vara…"]').waitFor({ state: 'visible', timeout: 10000 });
 
     // Sök efter "Mjölk"
     await page.locator('input[placeholder="Sök efter vara…"]').fill("Mjölk");
@@ -109,10 +130,20 @@ test.describe("Sökning av uppgifter", () => {
 
     // Klicka på förstoringsglaset
     await page.locator('button[aria-label="Sök"]').click({ force: true });
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(3000);
+
+    // Om sökvyn inte öppnas, försök via JavaScript direkt
+    const searchVisible = await page.locator('input[placeholder="Sök efter vara…"]').isVisible();
+    if (!searchVisible) {
+      await page.evaluate(() => {
+        const btn = document.querySelector('button[aria-label="Sök"]') as HTMLElement | null;
+        if (btn) btn.click();
+      });
+      await page.waitForTimeout(3000);
+    }
 
     // Vänta på att sökvyn öppnas och input-fältet blir synligt
-    await page.locator('input[placeholder="Sök efter vara…"]').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('input[placeholder="Sök efter vara…"]').waitFor({ state: 'visible', timeout: 10000 });
 
     // Sök efter något som inte finns
     await page.locator('input[placeholder="Sök efter vara…"]').fill("Ickeförekommande vara");

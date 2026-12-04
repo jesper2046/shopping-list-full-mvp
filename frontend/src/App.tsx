@@ -12,7 +12,16 @@ import './index.css';
 
 function AppContent() {
   const { token, user, view, setView, logout } = useAuth();
-  const [selectedList, setSelectedList] = useState<{ id: number; name: string; is_owner?: boolean } | null>(null);
+  const [selectedList, setSelectedList] = useState<{ id: number; name: string; is_owner?: boolean } | null>(() => {
+    const stored = localStorage.getItem('selectedList');
+    if (!stored) return null;
+    try {
+      const list = JSON.parse(stored);
+      return typeof list.id === 'number' && typeof list.name === 'string' ? list : null;
+    } catch {
+      return null;
+    }
+  });
   const prevViewRef = useRef(view);
 
   // Wrap setView to track previous view
@@ -20,6 +29,10 @@ function AppContent() {
     prevViewRef.current = view;
     setView(newView);
   };
+
+  useEffect(() => {
+    if (view === 'items' && !selectedList) setView('lists');
+  }, [view, selectedList, setView]);
 
   useEffect(() => {
     console.log('App useEffect:', { token: !!token, view, prevView: prevViewRef.current });
@@ -50,16 +63,20 @@ function AppContent() {
 
   const handleSelectList = (list: { id: number; name: string; is_owner?: boolean }) => {
     setSelectedList(list);
+    localStorage.setItem('selectedList', JSON.stringify(list));
     setViewWrapper('items');
   };
 
   const handleSelectSearchResult = (result: { id: number; name: string; list_id: number; list_name: string }) => {
-    setSelectedList({ id: result.list_id, name: result.list_name });
+    const list = { id: result.list_id, name: result.list_name };
+    setSelectedList(list);
+    localStorage.setItem('selectedList', JSON.stringify(list));
     setViewWrapper('items');
   };
 
   const handleBackFromItems = () => {
     setSelectedList(null);
+    localStorage.removeItem('selectedList');
     setViewWrapper('lists');
   };
 

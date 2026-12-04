@@ -28,6 +28,23 @@ export function ItemsView({ list, onBack, onLogout }: ItemsViewProps) {
     }
   }, [list?.id, loadItems]);
 
+  useEffect(() => {
+    if (!list?.id) return;
+
+    const refreshItems = () => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        void loadItems(list.id, true);
+      }
+    };
+    const intervalId = window.setInterval(refreshItems, 3000);
+    document.addEventListener('visibilitychange', refreshItems);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', refreshItems);
+    };
+  }, [list?.id, loadItems]);
+
   const openItems = items.filter((i) => i.completed !== 1);
   const completedItems = items.filter((i) => i.completed === 1);
 
@@ -49,13 +66,29 @@ export function ItemsView({ list, onBack, onLogout }: ItemsViewProps) {
     const isEditing = editingItemId === item.id;
     return (
       <div key={item.id} className="bg-[#17171e] border border-[#2a2a2e] rounded-xl p-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 flex-1 min-w-0">
+        <div className="relative flex items-center gap-3 flex-1 min-w-0">
           <input
             type="checkbox"
             checked={completed === 1}
             onChange={() => toggleItem(list!.id, item.id, completed === 1 ? 0 : 1)}
-            className="w-6 h-6 cursor-pointer shrink-0 rounded-full appearance-none border-2 border-[#5a5a5e] bg-[#17171e] focus:border-indigo-500 transition-all duration-150"
+            className="w-6 h-6 cursor-pointer shrink-0 rounded-full appearance-none border-2 border-[#5a5a5e] bg-[#17171e] checked:bg-indigo-400 checked:border-indigo-400 focus:border-indigo-500 focus:checked:border-indigo-400 transition-all duration-150"
           />
+          {completed === 1 && (
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none text-black"
+              aria-hidden="true"
+            >
+              <path d="M5 13l4 4L19 7" />
+            </svg>
+          )}
           {isEditing ? (
             <input
               autoFocus
@@ -119,8 +152,8 @@ export function ItemsView({ list, onBack, onLogout }: ItemsViewProps) {
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <polyline points="15 18 9 12 15 6" />
                       </svg>
+                    <span className="text-slate-400 font-medium text-sm mt-2">Listor</span>
                   </button>
-                  <span className="text-slate-400 font-medium text-sm mt-2">Listor</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <h1 className="mb-0 mt-0 text-3xl font-bold text-indigo-400 tracking-tight leading-none">

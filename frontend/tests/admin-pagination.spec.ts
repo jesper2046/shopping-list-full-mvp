@@ -2,8 +2,8 @@
 // Kör med: npx playwright test tests/admin-pagination.spec.ts
 
 import { test, expect } from "@playwright/test";
+import { loginAsAdmin } from "./helpers/admin-login";
 
-const BASE_URL = "http://localhost:5173";
 const API_URL = "http://localhost:8000";
 
 const ADMIN_USERNAME = "admin";
@@ -93,19 +93,8 @@ test.describe("Admin – recent events pagination", () => {
     console.log("✅ API pagination: total=" + data1.pagination.total + ", pages=" + data1.pagination.totalPages);
   });
 
-  test("admin recent events: sida 1 visar 10 nyaste, sida 2 visar äldre (inkl. lista-skapande)", async ({ page }) => {
-    // Logga in som admin via UI
-    await page.goto(BASE_URL);
-    await page.waitForTimeout(1000);
-    await page.click('text=Jag har redan ett konto');
-    await page.fill('input[placeholder="Användarnamn"]', ADMIN_USERNAME);
-    await page.fill('input[placeholder="Lösenord"]', ADMIN_PASSWORD);
-    await page.click('button[type="submit"]');
-    await expect(page.locator('text=Admin – dashboard')).toBeVisible({ timeout: 30000 });
-
-    // Vänta på att recent events laddas
-    await page.waitForResponse(r => r.url().includes('/api/admin/recent') && r.status() === 200);
-    await page.waitForTimeout(1000);
+  test("admin recent events: sida 1 visar 10 nyaste, sida 2 visar äldre (inkl. lista-skapande)", async ({ page, request }) => {
+    await loginAsAdmin({ page, request });
 
     // Verifiera sida 1 - ska visa 10 varor (nyaste först)
     await expect(page.locator('text=Senaste händelser')).toBeVisible();

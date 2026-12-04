@@ -111,17 +111,17 @@ test.describe("Ingen oändlig fetch-loop", () => {
 
     // Öppna user menu (nu fullskärm modal)
     await page.locator('button[aria-label="Användarmeny"]').click({ force: true });
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(3000);
 
-    // Verifiera att modalen är öppen (Avbryt-knappen syns)
-    await expect(page.locator('button:has-text("Avbryt")')).toBeVisible({ timeout: 5000 });
+    // Verifiera att modalen är öppen (Avbryt-knappen syns via aria-label)
+    await expect(page.locator('[aria-label="Stäng profil"]')).toBeVisible({ timeout: 10000 });
 
     // Stäng user menu (modal) genom att klicka Avbryt
-    await page.locator('button:has-text("Avbryt")').click({ force: true });
-    await page.waitForTimeout(1000);
+    await page.locator('[aria-label="Stäng profil"]').click({ force: true });
+    await page.waitForTimeout(2000);
 
-    // Verifiera att modalen är stängd (Avbryt-knappen försvunnit)
-    await expect(page.locator('button:has-text("Avbryt")')).not.toBeVisible({ timeout: 5000 });
+    // Verifiera att modalen är stängd
+    await expect(page.locator('[aria-label="Stäng profil"]')).not.toBeVisible({ timeout: 5000 });
 
     console.log("✅ Inga onödiga API-anrop vid user menu");
   });

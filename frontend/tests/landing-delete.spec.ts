@@ -187,6 +187,21 @@ test.describe("Landingssida & Borttagning", () => {
     
     const completedItems = page.locator('.space-y-2.mt-2 > div').locator('input[type="checkbox"][checked]');
     await expect(completedItems).toHaveCount(2);
+
+    const listTitleColor = await page.getByRole('heading', { name: 'Lista med klara varor' }).evaluate(
+      element => window.getComputedStyle(element).color
+    );
+    const completedCheckbox = completedItems.first();
+    const checkboxColors = await completedCheckbox.evaluate(element => {
+      const style = window.getComputedStyle(element);
+      return { backgroundColor: style.backgroundColor, borderColor: style.borderColor };
+    });
+    expect(checkboxColors.backgroundColor).toBe(listTitleColor);
+    expect(checkboxColors.borderColor).toBe(listTitleColor);
+
+    const checkmark = completedCheckbox.locator('xpath=following-sibling::*[1]');
+    await expect(checkmark).toBeVisible();
+    await expect(checkmark).toHaveCSS('stroke', 'rgb(0, 0, 0)');
     
     // Öppna varor ska vara 1 kvar (Vara 3)
     const openItems = page.locator('.space-y-2 > div:has(input[type="checkbox"]:not([checked]))');
