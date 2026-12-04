@@ -37,25 +37,22 @@ test.describe("Delning av listor mellan användare", () => {
     await page.fill('input[placeholder="Ny lista"]', "Delad lista");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
+    // Vänta på att listan dyker upp I listvyn
+    await expect(page.locator('ul li:has-text("Delad lista")')).toBeVisible({ timeout: 20000 });
 
-    // Dela-ikonen ska vara synlig på listraden (ägare)
-    const listRow = page.locator('text="Delad lista"').locator('xpath=ancestor::li');
-    const shareBtn = listRow.locator('button[aria-label="Dela lista"]');
-    await expect(shareBtn).toBeVisible();
+    // Dela-ikonen ska vara synlig på listraden (ägare) - hitta via närmare relation
+    const shareBtn = page.locator('ul li:has-text("Delad lista") button[aria-label="Dela lista"]').first();
+    await expect(shareBtn).toBeVisible({ timeout: 10000 });
 
     // Klicka på dela-ikonen
     await shareBtn.click();
-    await page.waitForTimeout(500);
-
-    // Dela-modal ska öppnas
-    await expect(page.locator('h2:has-text("Dela")')).toBeVisible();
+    await expect(page.locator('h2:has-text("Dela")')).toBeVisible({ timeout: 5000 });
     await expect(page.locator('input[placeholder="t.ex. anna"]')).toBeVisible();
     await expect(page.locator('button:has-text("Bjud in")')).toBeVisible();
 
     // Stäng modal
     await page.locator('button[aria-label="Stäng"]').click();
-    await page.waitForTimeout(300);
-    await expect(page.locator('h2:has-text("Dela")')).not.toBeVisible();
+    await expect(page.locator('h2:has-text("Dela")')).not.toBeVisible({ timeout: 3000 });
 
     console.log("✅ Ägare ser dela-ikonen och kan öppna/stänga dela-modal");
   });
