@@ -28,7 +28,7 @@ test.describe("Admin – recent events pagination", () => {
     });
     if (!regAdmin.ok()) {
       const body = await regAdmin.json();
-      expect(body.error).toContain("already registered");
+      expect(body.error).toContain("användarnamnet är redan upptaget");
     }
 
     const loginAdmin = await request.post(API_URL + "/api/auth/login", {

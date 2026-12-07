@@ -23,7 +23,7 @@ test.describe("Admin – tabs: Users, Lists, Items", () => {
     });
     if (!regAdmin.ok()) {
       const body = await regAdmin.json();
-      expect(body.error).toContain("already registered");
+      expect(body.error).toContain("användarnamnet är redan upptaget");
     }
 
     const loginAdmin = await request.post(API_URL + "/api/auth/login", {
