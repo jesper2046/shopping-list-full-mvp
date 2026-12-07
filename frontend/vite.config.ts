@@ -53,7 +53,15 @@ export default defineConfig({
   server: {
     port: 5173,
     host: '0.0.0.0',
-    allowedHosts: ['advisor-creature-farmers-typically.trycloudflare.com', 'requests-children-underwear-casino.trycloudflare.com'],
+    allowedHosts: ['advisor-creature-farmers-typically.trycloudflare.com', 'requests-children-underwear-casino.trycloudflare.com', 'wiley-ink-valued-officially.trycloudflare.com', 'ids-win-webpage-advocate.trycloudflare.com', 'tariff-begun-stolen-achievement.trycloudflare.com', 'a8ad139261bb61c4-217-31-181-218.serveousercontent.com', '970ed057401cd3de-217-31-181-218.serveousercontent.com', '8c4217e2f1372089-217-31-181-218.serveousercontent.com', 'gorgeous-shots-apply-lodging.trycloudflare.com', 'speak-mapping-sit-parameter.trycloudflare.com', 'entry-saved-schedules-duck.trycloudflare.com', 'wood-copyright-date-basename.trycloudflare.com', '272a888439a52ecd-217-31-181-218.serveousercontent.com', 'clouds-asp-functions-readily.trycloudflare.com'],
+    proxy: {
+      '/api': 'http://localhost:8000',
+    },
+  },
+  preview: {
+    port: 4174,
+    host: '0.0.0.0',
+    allowedHosts: ['advisor-creature-farmers-typically.trycloudflare.com', 'requests-children-underwear-casino.trycloudflare.com', 'wiley-ink-valued-officially.trycloudflare.com', 'ids-win-webpage-advocate.trycloudflare.com', 'tariff-begun-stolen-achievement.trycloudflare.com', 'a8ad139261bb61c4-217-31-181-218.serveousercontent.com', '970ed057401cd3de-217-31-181-218.serveousercontent.com', '8c4217e2f1372089-217-31-181-218.serveousercontent.com', 'gorgeous-shots-apply-lodging.trycloudflare.com', 'speak-mapping-sit-parameter.trycloudflare.com', 'entry-saved-schedules-duck.trycloudflare.com', 'wood-copyright-date-basename.trycloudflare.com', '272a888439a52ecd-217-31-181-218.serveousercontent.com', 'clouds-asp-functions-readily.trycloudflare.com'],
     proxy: {
       '/api': 'http://localhost:8000',
     },

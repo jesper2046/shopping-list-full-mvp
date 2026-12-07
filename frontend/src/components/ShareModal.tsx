@@ -65,7 +65,7 @@ export function ShareModal({ listId, listName, isOwner, onClose }: ShareModalPro
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
     >
       <div
         onClick={(e) => e.stopPropagation()}

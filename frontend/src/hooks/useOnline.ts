@@ -41,5 +41,5 @@ export function useOnline() {
     };
   }, [checkConnection]);
 
-  return { isOnline, lastChecked, checkConnection, setIsOnline };
+  return { isOnline, lastChecked, checkConnection, setIsOnline, queueLength };
 }

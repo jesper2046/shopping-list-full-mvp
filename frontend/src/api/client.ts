@@ -8,7 +8,7 @@ export async function fetchApi<T>(path: string, options: RequestInit = {}): Prom
   const headers = new Headers(options.headers);
   headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
-
+  
   const res = await fetch(API_BASE + path, { ...options, headers, credentials: 'include' });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: 'Request failed' }));
@@ -34,6 +34,18 @@ export async function fetchWithFallback<T>(
       try {
         const localItems = await localGetItems(listId);
         return { data: { items: localItems } as T, fromCache: true, error: null };
+      } catch (localErr) {
+        return { data: null, fromCache: false, error: err };
+      }
+    }
+
+    // För GET /api/lists: returnera cachade listor från IndexedDB
+    const isGetLists = path === '/api/lists' && !options.method;
+    if (isGetLists) {
+      try {
+        const { getLists: localGetLists } = await import('./local');
+        const localLists = await localGetLists();
+        return { data: { lists: localLists } as T, fromCache: true, error: null };
       } catch (localErr) {
         return { data: null, fromCache: false, error: err };
       }

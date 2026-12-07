@@ -26,7 +26,7 @@ export function UserModal({ isOpen, onClose, onLogout, username, email, fullName
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
       role="dialog"
       aria-modal="true"
       aria-label="Användarprofil"
@@ -57,6 +57,11 @@ export function UserModal({ isOpen, onClose, onLogout, username, email, fullName
 
         {/* Name */}
         <h1 className="text-2xl font-bold tracking-tight">{fullName || username}</h1>
+
+        {/* Username */}
+        {username && fullName && (
+          <p className="text-slate-400 text-sm font-mono">@{username}</p>
+        )}
 
         {/* Email */}
         <p className="text-slate-400 text-sm">{email}</p>

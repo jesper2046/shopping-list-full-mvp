@@ -130,7 +130,7 @@ async function init() {
   app.post('/api/auth/register', async (req: any, res: any) => {
     const { username, email, password, fullName } = req.body;
     if (!username || !email || !password) {
-      return res.status(400).json({ error: 'Username, email and password required' });
+      return res.status(400).json({ error: 'Användarnamn, e-post och lösenord krävs' });
     }
     try {
       const passwordHash = await hashPassword(password);
@@ -149,9 +149,9 @@ async function init() {
     } catch (e: any) {
       console.error('Register error:', e);
       if (e.code === '23505') {
-        res.status(400).json({ error: 'Username already registered' });
+        res.status(400).json({ error: 'Användarnamnet är redan upptaget' });
       } else {
-        res.status(500).json({ error: 'Registration failed: ' + (e.message || 'unknown') });
+        res.status(500).json({ error: 'Registrering misslyckades: ' + (e.message || 'okänt fel') });
       }
     }
   });
@@ -159,7 +159,7 @@ async function init() {
   app.post('/api/auth/login', async (req: any, res: any) => {
     const { username, password } = req.body;
     if (!username || !password) {
-      return res.status(400).json({ error: 'Username and password required' });
+      return res.status(400).json({ error: 'Användarnamn och lösenord krävs' });
     }
     const rows: any[] = await query(
       'SELECT id, username, password_hash FROM users WHERE username = $1',
@@ -167,7 +167,7 @@ async function init() {
     );
     const row = rows[0];
     if (!row) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+      return res.status(401).json({ error: 'Felaktiga inloggningsuppgifter' });
     }
     let passwordValid = false;
     try {
@@ -185,7 +185,7 @@ async function init() {
       }
     }
     if (!passwordValid) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+      return res.status(401).json({ error: 'Felaktiga inloggningsuppgifter' });
     }
     await query('DELETE FROM sessions WHERE user_id = $1', [row.id]);
     const token = generateToken();

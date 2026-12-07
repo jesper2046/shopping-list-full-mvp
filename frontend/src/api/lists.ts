@@ -1,7 +1,16 @@
 import { fetchApi, fetchWithFallback } from './client';
 import type { List, Item, Member, SearchResult } from '../types';
 
-export const getLists = () => fetchApi<{ lists: List[] }>('/api/lists');
+export const getLists = () =>
+  fetchWithFallback<{ lists: List[] }>('/api/lists').then(async (result) => {
+    if (result.data && !result.fromCache) {
+      // Spara listor till IndexedDB för offline-läsning
+      const { saveList } = await import('./local');
+      const serverLists = result.data.lists || [];
+      await Promise.all(serverLists.map((list) => saveList(list)));
+    }
+    return result;
+  });
 
 export const createList = (name: string) =>
   fetchApi<List>('/api/lists', {

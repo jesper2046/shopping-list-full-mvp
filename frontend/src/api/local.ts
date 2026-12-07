@@ -1,7 +1,7 @@
 import type { DbItem, SyncQueueEntry, SyncOpType, DbMeta } from '../types/offline';
 
 const DB_NAME = 'shoppinglist_offline';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -11,6 +11,11 @@ function openDb(): Promise<IDBDatabase> {
 
   request.onupgradeneeded = (event: IDBVersionChangeEvent) => {
     const db = event.target!.result as IDBDatabase;
+
+    if (!db.objectStoreNames.contains('lists')) {
+      const listsStore = db.createObjectStore('lists', { keyPath: 'id' });
+      listsStore.createIndex('owner_id', 'owner_id', { unique: false });
+    }
 
     if (!db.objectStoreNames.contains('items')) {
       const itemsStore = db.createObjectStore('items', { keyPath: 'id' });
@@ -53,6 +58,33 @@ export async function saveItem(item: DbItem): Promise<void> {
   const store = await getStore('items', 'readwrite');
   return new Promise((resolve, reject) => {
     const request = store.put(item);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+  });
+}
+
+export async function saveList(list: any): Promise<void> {
+  const store = await getStore('lists', 'readwrite');
+  return new Promise((resolve, reject) => {
+    const request = store.put(list);
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+  });
+}
+
+export async function getLists(): Promise<any[]> {
+  const store = await getStore('lists', 'readonly');
+  return new Promise((resolve, reject) => {
+    const request = store.getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+export async function deleteListLocally(id: number): Promise<void> {
+  const store = await getStore('lists', 'readwrite');
+  return new Promise((resolve, reject) => {
+    const request = store.delete(id);
     request.onsuccess = () => resolve();
     request.onerror = () => reject(request.error);
   });
