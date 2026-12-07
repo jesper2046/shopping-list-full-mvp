@@ -44,26 +44,80 @@ Mörkt, mobilfokuserat inköpslistprogram med admin-panel, dark mode och E2E-tes
 # 1. Starta PostgreSQL (körs i bakgrunden)
 docker compose up -d
 
-# 2. Backend
-cd backend
-npm install
-npm run build        # kompilerar TypeScript
-node dist/index.js   # startar på :8001
-
-# 3. Frontend (ny terminal)
-cd frontend
-npm install
-npm run dev          # Vite dev server på :5183
+# Vänta några sekunder så att PostgreSQL hinner starta
+docker compose ps
 ```
+
+```bash
+# 2. Backend – kompilera och starta
+cd backend
+npm install          # körs en gång
+npm run build        # kompilerar TypeScript till dist/
+node dist/index.js   # startar Express-API på http://localhost:8001
+```
+
+```bash
+# 3. Frontend – starta dev-server (ny terminal)
+cd frontend
+npm install          # körs en gång
+npm run dev          # Vite dev server på http://localhost:5183
+```
+
 - App: http://localhost:5183
-- API: http://localhost:8001
+- API: http://localhost:8001 (backend proxar /api till denna port)
 - Landing: http://localhost:8001/landing
 - Admin: logga in med admin / admin
-
-### Standardanvändare
 | Användare | Lösenord | Roll |
 |-----------|----------|------|
 | admin | admin | Admin (ser dashboard) |
+
+## Tester
+
+### Playwright E2E (96 tester)
+
+```bash
+cd frontend
+
+# Alla tester (headless) — kräver att backend körs på :8001
+npm test
+
+# Med UI (interaktiv)
+npm run test:ui
+
+# Headed (synlig browser)
+npm run test:headed
+```
+
+**Innan tester körs:** se till att backend är igång (`node dist/index.js` i backend-mappen) och PostgreSQL är igång via `docker compose up -d`. API-anrop proxas till `http://localhost:8001` enligt `playwright.config.ts`.
+
+**Vad testerna täcker:**
+- ✅ Admin inloggning + dashboard + tab-navigering
+- ✅ Negativt: vanlig användare blockerad från admin-endpoints (403)
+- ✅ Användarflöde: lista → varor → klara → slutförda-sektion
+- ✅ Dark mode toggle i användarmenyn (kräver inloggning)
+- ✅ Navigation: lista → varor → tillbaka-pil
+- ✅ Admin recent events pagination (UI + API)
+- ✅ Användarregistrering, inloggning, auto-login, utloggning
+- ✅ Skapa lista, lägg till varor, stjärnmärkning, markera som klar
+- ✅ Sökning, delning, borttagning av listor och varor
+- ✅ Inget oändligt fetch-loop-deteckt
+
+**Kända problem (test-assertions):**
+- 16 av 96 tester misslyckas p.g.a. språk-mismatch: tester förväntar engelska `"already registered"` men backend returnerar svensk `"Användarnamnet är redan upptaget"`. Uppdatera `auth.spec.ts:167` och relaterade tester för att matcha svenska meddelanden om språkändring önskas.
+
+### Testfiler
+
+| Fil | Tester | Beskrivning |
+|-----|--------|-------------|
+| tests/admin.spec.ts | 3 | Admin API (token, users, 403), Admin UI (inloggning → dashboard, tab-navigering) |
+| tests/user-flow.spec.ts | 3 | Skapa lista + 10 varor, stjärnor, markera klara → slutförda, dark mode toggle, navigation |
+| tests/admin-pagination.spec.ts | 2 | Recent events pagination (UI sida 1→2→1 + API verification) |
+
+**Konfiguration** (playwright.config.ts)
+- baseURL: http://localhost:5183 (frontend)
+- API-anrop går mot http://localhost:8001 (backend)
+- webServer startar npm run dev automatiskt i CI
+- Enhet: Chromium + Mobile Chrome (Pixel 5)
 
 ## Projektstruktur
 
@@ -92,31 +146,6 @@ shopping-list-full-mvp/
 ```
 
 
-
-## Tester
-
-### Playwright E2E (16 tester)
-
-```bash
-cd frontend
-
-# Alla tester (headless)
-npm test
-
-# Med UI (interaktiv)
-npm run test:ui
-
-# Headed (ser browser)
-npm run test:headed
-```
-
-**Testfiler**
-
-| Fil | Tester | Beskrivning |
-|-----|--------|-------------|
-| tests/admin.spec.ts | 3 | Admin API (token, users, 403), Admin UI (inloggning → dashboard, tab-navigering) |
-| tests/user-flow.spec.ts | 3 | Skapa lista + 10 varor, stjärnor, markera klara → slutförda, dark mode toggle, navigation |
-| tests/admin-pagination.spec.ts | 2 | Recent events pagination (UI sida 1→2→1 + API verification) |
 
 **Konfiguration** (playwright.config.ts)
 - baseURL: http://localhost:5183 (frontend)

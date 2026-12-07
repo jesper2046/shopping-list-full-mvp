@@ -30,7 +30,16 @@ export interface Item {
   completed: 0 | 1;
   starred: 0 | 1;
   created_at: string;
+  updated_at: string;
+  deleted: boolean;
+  dirty: boolean;
+  clientId?: string;
   created_by?: number;
+  list_name?: string;
+}
+
+export interface SearchResult extends Item {
+  list_name: string;
 }
 
 export interface Pagination {

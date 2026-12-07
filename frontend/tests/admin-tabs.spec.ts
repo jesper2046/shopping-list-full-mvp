@@ -2,12 +2,8 @@
 // Kör med: npx playwright test tests/admin-tabs.spec.ts
 
 import { test, expect } from "@playwright/test";
-
-const BASE_URL = "http://localhost:5173";
-const API_URL = "http://localhost:8000";
-
-const ADMIN_USERNAME = "admin";
-const ADMIN_PASSWORD = "admin";
+import { API_URL, ADMIN_USERNAME, ADMIN_PASSWORD } from "./test-config";
+import { loginAsAdmin } from "./helpers/admin-login";
 
 let adminToken = "";
 
@@ -16,25 +12,52 @@ test.use({ navigationTimeout: 30000, actionTimeout: 30000 });
 test.describe("Admin – tabs: Users, Lists, Items", () => {
 
   test.beforeAll(async ({ request }) => {
+    // Se till att admin-användaren finns i databasen innan testen körs
+    const regAdmin = await request.post(API_URL + "/api/auth/register", {
+      data: {
+        username: ADMIN_USERNAME,
+        email: "admin-tabs-" + Date.now() + "@test.com",
+        password: ADMIN_PASSWORD,
+        fullName: "Admin",
+      },
+    });
+    if (!regAdmin.ok()) {
+      const body = await regAdmin.json();
+      expect(body.error).toContain("Användarnamnet är redan upptaget");
+    }
+
     const loginAdmin = await request.post(API_URL + "/api/auth/login", {
       data: { username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
     });
     expect(loginAdmin.ok()).toBeTruthy();
     const adminBody = await loginAdmin.json();
     adminToken = adminBody.token;
-  });
 
-  async function loginAsAdmin(page) {
-    await page.goto(BASE_URL);
-    await page.waitForTimeout(1000);
-    await page.click('text=Jag har redan ett konto');
-    await page.fill('input[placeholder="Användarnamn"]', ADMIN_USERNAME);
-    await page.fill('input[placeholder="Lösenord"]', ADMIN_PASSWORD);
-    await page.click('button[type="submit"]');
-    await expect(page.locator('text=Admin – dashboard')).toBeVisible({ timeout: 30000 });
-    await page.waitForResponse(r => r.url().includes('/api/admin/stats') && r.status() === 200);
-    await page.waitForTimeout(1000);
-  }
+    // Seed test data for pagination tests (users, lists, items)
+    for (let i = 1; i <= 25; i++) {
+      const userRes = await request.post(API_URL + "/api/auth/register", {
+        data: { username: `seeduser${i}`, email: `seeduser${i}@test.com`, password: "TestPass123!", fullName: `Seed User ${i}` },
+      });
+      if (!userRes.ok()) continue;
+      const userBody = await userRes.json();
+      const token = userBody.token;
+      // Create list
+      const listRes = await request.post(API_URL + "/api/lists", {
+        headers: { Authorization: "Bearer " + token },
+        data: { name: `Seed Lista ${i}` },
+      });
+      if (!listRes.ok()) continue;
+      const listBody = await listRes.json();
+      // Create items
+      for (let j = 1; j <= 3; j++) {
+        await request.post(API_URL + `/api/lists/${listBody.id}/items`, {
+          headers: { Authorization: "Bearer " + token },
+          data: { name: `Seed Vara ${i}-${j}` },
+        });
+      }
+    }
+    console.log("✅ Admin test data seeded (25 users, 25 lists, 75 items)");
+  });
 
   test("API: Users pagination direkt mot backend", async ({ request }) => {
     const res1 = await request.get(API_URL + "/api/admin/users?page=1&limit=10", {
@@ -95,8 +118,8 @@ test.describe("Admin – tabs: Users, Lists, Items", () => {
     console.log("✅ API Items pagination: struktur korrekt");
   });
 
-  test("Admin – Users tab: visar användare + pagination", async ({ page }) => {
-    await loginAsAdmin(page);
+  test("Admin – Users tab: visar användare + pagination", async ({ page, request }) => {
+    await loginAsAdmin({ page, request });
     await page.getByRole('button', { name: /Användare/ }).first().click();
     await page.waitForFunction(() => document.body.textContent.includes('Alla användare'));
     await expect(page.getByRole('heading', { name: 'Alla användare' })).toBeVisible({ timeout: 10000 });
@@ -109,8 +132,8 @@ test.describe("Admin – tabs: Users, Lists, Items", () => {
     console.log("✅ Admin Users tab: visar användare + pagination");
   });
 
-  test("Admin – Lists tab: visar alla listor med ägare och item-count", async ({ page }) => {
-    await loginAsAdmin(page);
+  test("Admin – Lists tab: visar alla listor med ägare och item-count", async ({ page, request }) => {
+    await loginAsAdmin({ page, request });
     await page.getByRole('button', { name: /Alla listor/ }).click();
     await page.waitForFunction(() => document.body.textContent.includes('Alla listor'));
     await expect(page.getByRole('heading', { name: 'Alla listor' })).toBeVisible({ timeout: 10000 });
@@ -123,8 +146,8 @@ test.describe("Admin – tabs: Users, Lists, Items", () => {
     console.log("✅ Admin Lists tab: visar listor med ägare + pagination");
   });
 
-  test("Admin – Items tab: visar alla varor med lista och ägare", async ({ page }) => {
-    await loginAsAdmin(page);
+  test("Admin – Items tab: visar alla varor med lista och ägare", async ({ page, request }) => {
+    await loginAsAdmin({ page, request });
     await page.getByRole('button', { name: /Alla varor/ }).click();
     await page.waitForFunction(() => document.body.textContent.includes('Alla varor'));
     await expect(page.getByRole('heading', { name: 'Alla varor' })).toBeVisible({ timeout: 10000 });
@@ -137,8 +160,8 @@ test.describe("Admin – tabs: Users, Lists, Items", () => {
     console.log("✅ Admin Items tab: visar varor + pagination");
   });
 
-  test("Admin – tab-navigation: kan växla mellan alla 4 tabs", async ({ page }) => {
-    await loginAsAdmin(page);
+  test("Admin – tab-navigation: kan växla mellan alla 4 tabs", async ({ page, request }) => {
+    await loginAsAdmin({ page, request });
     await expect(page.locator('text=Admin – dashboard')).toBeVisible();
     await expect(page.locator('text=Senaste händelser')).toBeVisible();
     await page.getByRole('button', { name: /Användare/ }).first().click();

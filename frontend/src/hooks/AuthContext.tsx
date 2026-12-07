@@ -5,8 +5,8 @@ import type { User } from '../types';
 interface AuthContextType {
   token: string | null;
   user: User | null;
-  view: 'landing' | 'login' | 'register' | 'lists' | 'items' | 'admin';
-  setView: (view: 'landing' | 'login' | 'register' | 'lists' | 'items' | 'admin') => void;
+  view: 'landing' | 'login' | 'register' | 'lists' | 'items' | 'search' | 'admin';
+  setView: (view: 'landing' | 'login' | 'register' | 'lists' | 'items' | 'search' | 'admin') => void;
   login: (username: string, password: string) => Promise<User | null>;
   register: (data: { username: string; email: string; password: string; fullName: string }) => Promise<User | null>;
   logout: () => void;
@@ -17,8 +17,23 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
   const [user, setUser] = useState<User | null>(null);
-  const [view, setView] = useState<'landing' | 'login' | 'register' | 'lists' | 'items' | 'admin'>('landing');
+  const [view, setViewState] = useState<AuthContextType['view']>(() => {
+    if (!localStorage.getItem('token')) return 'landing';
+    const savedView = localStorage.getItem('view');
+    if (savedView === 'lists' || savedView === 'search') return savedView;
+    if (savedView === 'items' && localStorage.getItem('selectedList')) return 'items';
+    return 'lists';
+  });
   const [isAuthFlow, setIsAuthFlow] = useState(false);
+
+  const setView = useCallback<AuthContextType['setView']>((newView) => {
+    setViewState(newView);
+    if (newView === 'lists' || newView === 'items' || newView === 'search' || newView === 'admin') {
+      localStorage.setItem('view', newView);
+    } else {
+      localStorage.removeItem('view');
+    }
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -28,13 +43,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (mounted) {
             setUser(data.user);
             if (data.user.username === 'admin') setView('admin');
-            else setView('lists');
           }
         })
-        .catch(() => {
-          if (mounted) {
+        .catch((error) => {
+          const status = (error as { status?: number }).status;
+          if (mounted && (status === 401 || status === 403)) {
             localStorage.removeItem('token');
+            localStorage.removeItem('selectedList');
             setToken(null);
+            setUser(null);
             setView('landing');
           }
         });
@@ -83,10 +100,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     localStorage.removeItem('token');
+    localStorage.removeItem('selectedList');
     setToken(null);
     setUser(null);
     setView('landing');
-  }, []);
+  }, [setView]);
 
   return (
     <AuthContext.Provider value={{ token, user, view, setView, login, register, logout }}>

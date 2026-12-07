@@ -98,9 +98,48 @@ aws s3 rb s3://shopping-list-frontend-873775216534-eu-north-1 --force --region e
 | `infrastructure/deploy-migrations.sql` | Manuell migreringskörning (alternativ till backend-auto) |
 | `backend/src/index.ts` | Backend-kod med `umzug` migreringskörare + `dotenv` |
 | `frontend/src/App.tsx` | Frontend, `API`-pekar mot EC2-IP |
+| `frontend/vite.config.ts` | Vite + `vite-plugin-pwa` (manifest, service worker, Workbox precache) |
+| `frontend/src/pwa.ts` | Service worker registrering + update-prompt (`registerSW`, `promptUpdate`, `onUpdateReady`) |
+| `frontend/src/components/UpdatePrompt.tsx` | Uppdateringsdialog vid ny SW-version |
+| `frontend/public/icons/` | PWA-ikoner (180×180, 192×192, 512×512, maskable 512×512) |
 | `backend/package.json` | Beroenden: `express`, `pg`, `umzug`, `dotenv` |
 
-## Anteckningar
+## PWA (Progressive Web App)
+
+Frontendet är byggt som en PWA med `vite-plugin-pwa`:
+
+- **Manifest** (`manifest.webmanifest`): name, short_name, lang=sv, standalone, scope="/", ikoner 192/512/maskable
+- **Service Worker** (`sw.js`): Workbox generateSW, precachar 14 resurser (index.html, JS, CSS, ikoner, manifest, favicon), `navigateFallback: /index.html` med `/api/` i denylist
+- **iPhone-metadata**: `apple-mobile-web-app-capable`, `apple-touch-icon`, `viewport-fit=cover`, `theme-color`
+- **Uppdateringsprompt**: `UpdatePrompt`-komponent visas när ny SW-version väntar (`SKIP_WAITING` + `window.location.reload()`)
+- **Offline**: App-skalet laddas från SW-cache; IndexedDB + sync-kö för offline-ändringar som synkas när man får uppkoppling igen
+
+### Deploy av PWA till S3
+
+PWA-builden består av statiska filer i `dist/` och fungerar direkt med S3 statisk webbplats:
+
+```bash
+cd frontend
+npx vite build          # genererar dist/ med sw.js, manifest.webmanifest, workbox-*.js
+aws s3 sync dist/ s3://<frontend-bucket> --delete --region eu-north-1
+```
+
+S3 levererar alla filer som statiska — service worker registreras automatiskt eftersom `/sw.js` finns i rotvägen.
+
+## Cloudflare som HTTPS/DNS-lager
+
+Cloudflare kan läggas framför nuvarande arkitektur (S3 frontend + EC2 backend + RDS databas):
+
+| Lager | Nuvarande | Med Cloudflare |
+|-------|-----------|----------------|
+| DNS | — (ingen domän ännu) | Cloudflare DNS för din egen domän |
+| HTTPS | — (ingen TLS ännu) | Cloudflare SSL/TLS (Flexible/Full/Full Strict) |
+| Frontend | S3 direkt | Cloudflare → S3 (via CNAME eller Cloudflare Tunnel) |
+| Backend | EC2 direkt (port 8000 öppen) | Cloudflare Tunnel → EC2 (inget inkommande port 8000 behövs) |
+
+För en **namngiven Cloudflare Tunnel** behöver du en egen domän (~$10–15/år beroende på TLD). Tunneln själv är kostnadsfri. Tunnel ansluter utifrån till Cloudflare, så du slipper öppna inkommande portar på EC2.
+
+Anonyma `trycloudflare.com`-tunnlar fungerar bara för tillfällig testning och blockeras ofta av nätverksbrandväggar (port 7844).
 
 - Backendens `UserData` i CloudFormation installerar Node.js 16 via NodeSource (Node 18/22 kräver nyare glibc än Amazon Linux 2 har).
 - Backendens `.env` skapas automatiskt av CloudFormation med `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `PORT`.

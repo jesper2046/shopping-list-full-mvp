@@ -5,7 +5,7 @@ interface LandingProps {
 
 export function Landing({ onLogin, onRegister }: LandingProps) {
   return (
-    <div className="max-w-[520px] w-full text-center py-20 px-4">
+    <div className="max-w-[520px] w-full text-center pt-[env(safe-area-inset-top)] py-20 px-4">
       <h1 className="mb-2 mt-0 text-3xl font-extrabold tracking-tight text-white">
         The List
       </h1>

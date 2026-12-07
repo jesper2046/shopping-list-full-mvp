@@ -1,8 +1,9 @@
-import { useState, KeyboardEvent, useEffect, useRef } from 'react';
+import { useState, KeyboardEvent } from 'react';
 import { useLists } from '../hooks/useLists';
 import { useAuth } from '../hooks/AuthContext';
 import { AddItemFooter } from './AddItemFooter';
 import { ConfirmModal } from './ConfirmModal';
+import { UserModal } from './UserModal';
 import type { List, User } from '../types';
 import { ShareModal } from './ShareModal';
 
@@ -11,6 +12,7 @@ interface ListsViewProps {
   onSelectList: (list: List) => void;
   user: User | null;
   onLogout: () => void;
+  onSearch: () => void;
 }
 
 function getInitials(fullName?: string, username?: string): string {
@@ -24,24 +26,13 @@ function getInitials(fullName?: string, username?: string): string {
   return username?.[0]?.toUpperCase() || '?';
 }
 
-export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProps) {
+export function ListsView({ token, onSelectList, user, onLogout, onSearch }: ListsViewProps) {
   const { lists, loading, createList, deleteList } = useLists();
   const { logout } = useAuth();
   const [newListName, setNewListName] = useState('');
-  const [showUserMenu, setShowUserMenu] = useState(false);
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; listId: number | null }>({ isOpen: false, listId: null });
   const [shareList, setShareList] = useState<List | null>(null);
-  const userMenuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
-        setShowUserMenu(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const handleCreateList = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -65,11 +56,11 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
   const handleLogout = () => {
     logout();
     onLogout();
-    setShowUserMenu(false);
+    setUserMenuOpen(false);
   };
 
   return (
-    <div className="min-h-[100dvh] w-full flex flex-col items-center pt-0 pb-[calc(20px+env(safe-area-inset-bottom))] px-4 bg-[#0a0a0a] text-white font-sans antialiased md:max-w-[700px] md:mx-auto md:px-6 md:pb-0">
+    <div className="min-h-[100dvh] w-full flex flex-col items-center pt-[env(safe-area-inset-top)] pb-[calc(20px+env(safe-area-inset-bottom))] px-4 bg-[#0a0a0a] text-white font-sans antialiased md:max-w-[700px] md:mx-auto md:px-6 md:pb-0">
       {/* Header */}
       <header className="w-full self-stretch px-4 py-4 border-b border-[#2a2a2e]">
         <div className="flex items-center justify-between w-full self-stretch">
@@ -78,36 +69,13 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
             <div className="relative">
               <button
                 className="p-1 rounded-full hover:bg-[#17171e] transition-colors"
-                onClick={(e) => { e.stopPropagation(); setShowUserMenu(!showUserMenu); }}
+                onClick={() => setUserMenuOpen(true)}
                 aria-label="Användarmeny"
               >
                 <div className="w-[28px] h-[28px] rounded-full bg-[#6B0043] flex items-center justify-center text-white font-normal text-[14px]">
                   {getInitials(user?.full_name, user?.username)}
                 </div>
               </button>
-
-              {showUserMenu && (
-                <div
-                  ref={userMenuRef}
-                  className="absolute left-0 mt-2 w-48 bg-[#17171e] border border-[#2a2a2e] rounded-xl shadow-lg overflow-hidden z-50"
-                >
-                  <div className="px-4 py-3 border-b border-[#2a2a2e]">
-                    <p className="font-semibold text-white text-sm">{user?.username}</p>
-                    <p className="text-xs text-slate-300 flex items-center gap-1">
-                      <span className="font-medium">Email:</span>
-                      <span>{user?.email}</span>
-                    </p>
-                  </div>
-                  <button className="w-full px-4 py-2 text-left text-red-400 font-medium text-sm hover:bg-red-600/20 hover:text-red-300 transition-colors rounded-lg border border-red-600/50 hover:border-red-400 text-center flex items-center justify-center gap-2" onClick={handleLogout}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-            Logga ut
-          </button>
-                </div>
-              )}
             </div>
             {/* Full name next to avatar */}
             {user?.full_name && (
@@ -115,7 +83,17 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
             )}
           </div>
           <div className="flex items-center gap-3">
-            {/* Empty - user menu moved to left */}
+            {/* Sök - förstoringsglas enligt mockup */}
+            <button
+              onClick={onSearch}
+              className="p-1 rounded-lg hover:bg-[#2a2a2e] transition-colors text-slate-400 hover:text-white"
+              aria-label="Sök"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+            </button>
           </div>
         </div>
       </header>
@@ -143,8 +121,7 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
                     <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                   </svg>
                   <span className="font-medium">{list.name}</span>
-                  {list.is_owner && (
-                    <button
+                  <button
                       onClick={(e) => { e.stopPropagation(); setShareList(list); }}
                       className="p-1 rounded-lg hover:bg-[#2a2a2e] transition-colors text-slate-400 hover:text-indigo-400"
                       aria-label="Dela lista"
@@ -156,7 +133,6 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
                         <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                       </svg>
                     </button>
-                  )}
                   </div>
                 <div className="flex items-center gap-2">
                   <span className="text-slate-400 text-xs">{list.item_count ?? 0} {list.item_count === 1 ? 'vara' : 'varor'}</span>
@@ -199,8 +175,18 @@ export function ListsView({ token, onSelectList, user, onLogout }: ListsViewProp
         <ShareModal
           listId={shareList.id}
           listName={shareList.name}
-          isOwner={shareList.is_owner === true}
+          isOwner={Boolean(shareList.is_owner)}
           onClose={() => setShareList(null)}
+        />
+      )}
+      {userMenuOpen && (
+        <UserModal
+          isOpen={userMenuOpen}
+          onClose={() => setUserMenuOpen(false)}
+          onLogout={handleLogout}
+          username={user?.username ?? null}
+          email={user?.email ?? null}
+          fullName={user?.full_name ?? null}
         />
       )}
     </div>

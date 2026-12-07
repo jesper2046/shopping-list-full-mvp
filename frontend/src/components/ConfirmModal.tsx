@@ -26,7 +26,7 @@ export function ConfirmModal({
     : 'bg-indigo-600 hover:bg-indigo-700';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div 
         className="w-full max-w-sm bg-[#17171e] border border-[#2a2a2e] rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}

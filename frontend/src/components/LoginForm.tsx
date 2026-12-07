@@ -24,7 +24,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   };
 
   return (
-    <div className="max-w-[440px] w-full py-8 px-4">
+    <div className="max-w-[440px] w-full pt-[env(safe-area-inset-top)] py-8 px-4">
       <h1 className="mt-0 mb-0 text-xl font-extrabold tracking-tight text-white">
         The List
       </h1>
