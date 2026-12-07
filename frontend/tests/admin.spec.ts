@@ -33,7 +33,7 @@ test.describe("Admin – inloggning och funktioner", () => {
     });
     if (!regAdmin.ok()) {
       const body = await regAdmin.json();
-      expect(body.error).toContain("användarnamnet är redan upptaget");
+      expect(body.error).toContain("Användarnamnet är redan upptaget");
     }
 
     const loginAdmin = await request.post(API_URL + "/api/auth/login", {

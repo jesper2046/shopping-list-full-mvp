@@ -183,7 +183,7 @@ test.describe("Autentisering – registrering, inloggning, session", () => {
     
     await expect(page.locator('input[placeholder="Användarnamn"]')).toBeVisible();
     const bodyText = await page.textContent('body');
-    expect(bodyText).toContain("användarnamnet är redan upptaget");
+    expect(bodyText).toContain("Användarnamnet är redan upptaget");
     
     console.log("✅ Registrering: dubbelt username blockeras med felmeddelande");
   });

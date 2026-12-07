@@ -17,9 +17,11 @@ export async function ensureAdminUser(request: APIRequestContext) {
     },
   });
   // "already registered" är förväntat om admin redan finns från tidigare körning
+  // Både engelska och svenska felmeddelanden accepteras
   if (!reg.ok()) {
     const body = await reg.json().catch(() => ({}));
-    if (!String(body.error ?? "").includes("already registered")) {
+    const errorMsg = String(body.error ?? "").toLowerCase();
+    if (!errorMsg.includes("already registered") && !errorMsg.includes("är redan upptaget")) {
       throw new Error(
         `Kunde inte säkerställa admin-användare: ${reg.status()} ${JSON.stringify(body)}`,
       );
