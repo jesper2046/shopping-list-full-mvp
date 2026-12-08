@@ -20,12 +20,21 @@ declare module 'express-serve-static-core' {
 const app = express();
 const PORT = Number(process.env.PORT) || 8000;
 
+const useSupabase = process.env.USE_SUPABASE === 'true';
+
 const pool = new Pool({
-  host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT) || 5432,
-  user: process.env.DB_USER || 'shoppinglist',
-  password: process.env.DB_PASSWORD || 'shoppinglist123',
-  database: process.env.DB_NAME || 'shoppinglist',
+  ...(useSupabase
+    ? {
+        connectionString: process.env.DIRECT_DB_URL,
+        // Supabase PostgreSQL is endpoint-facing; no host/port parsing needed
+      }
+    : {
+        host: process.env.DB_HOST || 'localhost',
+        port: Number(process.env.DB_PORT) || 5432,
+        user: process.env.DB_USER || 'shoppinglist',
+        password: process.env.DB_PASSWORD || 'shoppinglist123',
+        database: process.env.DB_NAME || 'shoppinglist',
+      }),
 });
 
 app.use(cors({ origin: true, credentials: true }));
