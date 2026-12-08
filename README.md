@@ -102,8 +102,6 @@ npm run test:headed
 - ✅ Sökning, delning, borttagning av listor och varor
 - ✅ Inget oändligt fetch-loop-deteckt
 
-**Kända problem (test-assertions):**
-- 16 av 96 tester misslyckas p.g.a. språk-mismatch: tester förväntar engelska `"already registered"` men backend returnerar svensk `"Användarnamnet är redan upptaget"`. Uppdatera `auth.spec.ts:167` och relaterade tester för att matcha svenska meddelanden om språkändring önskas.
 
 ### Testfiler
 
@@ -140,9 +138,9 @@ shopping-list-full-mvp/
 │   ├── playwright.config.ts  # Playwright konfig med webServer
 │   └── package.json
 ├── infrastructure/
-│   ├── docker-compose.yml    # PostgreSQL
-│   └── migrations/           # SQL-migreringar
-└── FRONTEND_REFACTOR_PLAN.md # Plan för modulär uppdelning
+    ├── docker-compose.yml    # PostgreSQL
+    └── migrations/           # SQL-migreringar
+
 ```
 
 
@@ -161,11 +159,6 @@ shopping-list-full-mvp/
 - ✅ Navigation: lista → varor → tillbaka-pil
 - ✅ Admin recent events pagination (UI + API)
 
-### Vad som **saknas** (TODO)
-- Registrering / lösenord-visning / validering
-- Flera användare / delade listor
-- Offline-stöd / PWA
-- Enhetstester (Vitest/Jest) för hooks & API-klient
 
 ## API Endpoints (utdrag)
 
@@ -193,7 +186,3 @@ shopping-list-full-mvp/
 - **Migreringar**: infrastructure/migrations/ körs vid deploy
 
 Se DEPLOY.md för detaljer.
-
-## Licens
-
-MIT
