@@ -222,7 +222,7 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
       </main>
 
       <AddItemFooter
-              placeholder="Lägg till en vara..."
+              placeholder="Add an item..."
               value={newItemName}
               onChange={(e) => setNewItemName(e.target.value)}
               onSubmit={(e) => { e.preventDefault(); addItem(list!.id, newItemName); setNewItemName(''); }}

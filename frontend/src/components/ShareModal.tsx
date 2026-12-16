@@ -110,7 +110,7 @@ export function ShareModal({ listId, listName, isOwner, onClose }: ShareModalPro
         {/* Bjud in (endast ägare) */}
         {isOwner && (
           <form onSubmit={handleInvite} className="space-y-3">
-            <label className="text-xs font-medium text-slate-300 block">Användarnamn</label>
+            <label className="text-xs font-medium text-slate-300 block">Username</label>
             <input
               value={inviteUsername}
               onChange={(e) => setInviteUsername(e.target.value)}

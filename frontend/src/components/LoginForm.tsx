@@ -34,7 +34,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           name="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          placeholder="Användarnamn"
+          placeholder="Username"
           className="p-3 px-4 text-sm border border-[#3a3a3e] rounded-xl outline-none bg-[#17171e] text-white w-full min-h-[44px] focus:border-indigo-500 transition-colors duration-150"
           required
           autoComplete="username"
@@ -45,7 +45,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
             type={showPassword ? 'text' : 'password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Lösenord"
+            placeholder="Password"
             className="pr-12 p-3 px-4 text-sm border border-[#3a3a3e] rounded-xl outline-none bg-[#17171e] text-white w-full min-h-[44px] focus:border-indigo-500 transition-colors duration-150"
             autoComplete="current-password"
           />
@@ -62,17 +62,17 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           type="submit"
           className="bg-indigo-600 text-white font-semibold border-none rounded-xl cursor-pointer min-h-[44px] px-4 text-sm hover:bg-indigo-700 transition-all duration-150 shadow-md shadow-indigo-500/20"
         >
-          Logga in
+          Log in
         </button>
       </form>
       <p className="text-xs text-indigo-500 cursor-pointer text-left px-2 min-h-[40px]">
-        Har du inte ett konto?{' '}
+        New users can register here?{' '}
         <button
           type="button"
           className="text-indigo-500 underline underline-offset-2"
           onClick={() => window.location.reload()} // TODO: navigera till register
         >
-          Skapa konto
+          Create account
         </button>
       </p>
     </div>

@@ -36,13 +36,13 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       const { changePassword } = await import('../api/auth');
       await changePassword(currentPassword, newPassword);
-      setSuccess('Lösenordet är ändrat');
+      setSuccess('Password changed');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
       setTimeout(() => setSuccess(''), 3000);
     } catch (err: any) {
-      setError(err.message || 'Lösenordsbyte misslyckades');
+      setError(err.message || 'Password change failed');
     } finally {
       setLoading(false);
     }

@@ -146,7 +146,7 @@ export function ListsView({ onSelectList, user, onLogout, onSearch }: ListsViewP
       </main>
 
       <AddItemFooter
-        placeholder="Ny lista"
+        placeholder="New list"
         value={newListName}
         onChange={(e) => setNewListName(e.target.value)}
         onSubmit={(e) => { e.preventDefault(); createList(newListName); setNewListName(''); }}

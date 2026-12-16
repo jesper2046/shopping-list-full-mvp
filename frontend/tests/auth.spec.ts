@@ -12,21 +12,21 @@ test.describe("Autentisering – registrering, inloggning, session", () => {
     await auth.clearAuth();
   });
 
-  test("registrering: visar formulär, validerar fält, skapar konto", async ({ page }) => {
-      await expect(page.locator('text=Skapa konto')).toBeVisible();
-      await page.click('text=Skapa konto');
+  test("registration: shows form, validates fields, creates account", async ({ page }) => {
+      await expect(page.locator('text=Create account')).toBeVisible();
+      await page.click('text=Create account');
   
-      await expect(page.locator('input[placeholder="Användarnamn"]')).toBeVisible();
-      await expect(page.locator('input[placeholder="E-post"]')).toBeVisible();
-      await expect(page.locator('input[placeholder="För- och efternamn"]')).toBeVisible();
-      await expect(page.locator('input[placeholder="Lösenord"]')).toBeVisible();
+      await expect(page.locator('input[placeholder="Username"]')).toBeVisible();
+      await expect(page.locator('input[placeholder="Email"]')).toBeVisible();
+      await expect(page.locator('input[placeholder="Full name"]')).toBeVisible();
+      await expect(page.locator('input[placeholder="Password"]')).toBeVisible();
   
       // Fill form first
       const username = "regtest-" + Date.now();
-      await page.fill('input[placeholder="Användarnamn"]', username);
-      await page.fill('input[placeholder="E-post"]', username + "@test.com");
-      await page.fill('input[placeholder="För- och efternamn"]', "Test Användare");
-      await page.fill('input[placeholder="Lösenord"]', "TestPass123!");
+      await page.fill('input[placeholder="Username"]', username);
+      await page.fill('input[placeholder="Email"]', username + "@test.com");
+      await page.fill('input[placeholder="Full name"]', "Test Användare");
+      await page.fill('input[placeholder="Password"]', "TestPass123!");
   
       // Capture all console messages
       const consoleMessages: string[] = [];
@@ -39,36 +39,27 @@ test.describe("Autentisering – registrering, inloggning, session", () => {
       });
   
       // Wait for registration API call and navigation
-      const registerResponse = await Promise.all([
+            await Promise.all([
         page.waitForResponse(r => r.url().includes('/api/auth/register') && r.request().method() === 'POST', { timeout: 10000 }),
         page.click('button[type="submit"]')
       ]);
       await page.waitForLoadState('networkidle');
       await page.waitForTimeout(5000);  // Allow React to update view
   
-      // Debug: log page content and console messages
-      const bodyText = await page.textContent('body');
-      console.log('Page content after registration:', bodyText?.substring(0, 500));
-      console.log('Console messages:', consoleMessages);
-      console.log('Console errors:', consoleErrors);
-      console.log('Register response status:', registerResponse[0].status());
-      const responseBody = await registerResponse[0].json().catch(() => 'failed to parse');
-      console.log('Register response body:', responseBody);
-  
-      await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 30000 });
+      await expect(page.locator('input[placeholder="New list"]')).toBeVisible({ timeout: 30000 });
       await expect(page.locator('button:has-text("Admin")')).not.toBeVisible();
   
       console.log("✅ Registrering fungerar och leder till listor-sidan");
     });
 
-  test("inloggning: visar formulär, visa/dölj lösenord, felhantering", async ({ page }) => {
-    await expect(page.locator('text=Jag har redan ett konto')).toBeVisible();
-    await page.click('text=Jag har redan ett konto');
+  test("login: shows form, show/hide password, error handling", async ({ page }) => {
+    await expect(page.locator('text=I already have an account')).toBeVisible();
+        await page.click('text=I already have an account');
     
-    await expect(page.locator('input[placeholder="Användarnamn"]')).toBeVisible();
-    await expect(page.locator('input[placeholder="Lösenord"]')).toBeVisible();
+    await expect(page.locator('input[placeholder="Username"]')).toBeVisible();
+        await expect(page.locator('input[placeholder="Password"]')).toBeVisible();
     
-    const pwdInput = page.locator('input[placeholder="Lösenord"]');
+    const pwdInput = page.locator('input[placeholder="Password"]');
     const toggleBtn = page.locator('button:has-text("🔒"), button:has-text("🔓")').first();
     await expect(toggleBtn).toBeVisible();
     
@@ -78,12 +69,12 @@ test.describe("Autentisering – registrering, inloggning, session", () => {
     await toggleBtn.click();
     await expect(pwdInput).toHaveAttribute('type', 'password');
     
-    await page.fill('input[placeholder="Användarnamn"]', "admin");
-    await page.fill('input[placeholder="Lösenord"]', "felaktigt");
+    await page.fill('input[placeholder="Username"]', "admin");
+        await page.fill('input[placeholder="Password"]', "felaktigt");
     await page.click('button[type="submit"]');
     await page.waitForTimeout(1000);
     
-    await expect(page.locator('input[placeholder="Användarnamn"]')).toBeVisible();
+    await expect(page.locator('input[placeholder="Username"]')).toBeVisible();
     
     console.log("✅ Inloggning: visa/dölj lösenord + felhantering fungerar");
   });
@@ -96,13 +87,13 @@ test.describe("Autentisering – registrering, inloggning, session", () => {
     });
 
     // Vanlig användare kommer till listor
-    await page.click('text=Jag har redan ett konto');
+    await page.click('text=I already have an account');
     await page.waitForTimeout(500);
-    await expect(page.locator('input[placeholder="Användarnamn"]')).toBeVisible();
-    await page.fill('input[placeholder="Användarnamn"]', username);
-    await page.fill('input[placeholder="Lösenord"]', password);
+    await expect(page.locator('input[placeholder="Username"]')).toBeVisible();
+    await page.fill('input[placeholder="Username"]', username);
+    await page.fill('input[placeholder="Password"]', password);
     await page.click('button[type="submit"]');
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('input[placeholder="New list"]')).toBeVisible({ timeout: 30000 });
     await expect(page.locator('button:has-text("Admin")')).not.toBeVisible();
 
     console.log("✅ Vanlig användare → listor");
@@ -124,9 +115,9 @@ test.describe("Autentisering – registrering, inloggning, session", () => {
     await page.reload();
     await page.waitForTimeout(1000);
     
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 5000 });
-    await expect(page.locator('text=Skapa konto')).not.toBeVisible();
-    await expect(page.locator('text=Jag har redan ett konto')).not.toBeVisible();
+    await expect(page.locator('input[placeholder="New list"]')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('text=Create account')).not.toBeVisible();
+    await expect(page.locator('text=I already have an account')).not.toBeVisible();
     
     console.log("✅ Auto-login: token i localStorage leder direkt till listor");
   });
@@ -139,11 +130,11 @@ test.describe("Autentisering – registrering, inloggning, session", () => {
     });
 
     await page.goto("/");
-    await page.click('text=Jag har redan ett konto');
-    await page.fill('input[placeholder="Användarnamn"]', username);
-    await page.fill('input[placeholder="Lösenord"]', password);
+    await page.click('text=I already have an account');
+    await page.fill('input[placeholder="Username"]', username);
+    await page.fill('input[placeholder="Password"]', password);
     await page.click('button[type="submit"]');
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 30000 });
+    await expect(page.locator('input[placeholder="New list"]')).toBeVisible({ timeout: 30000 });
 
     const tokenBefore = await page.evaluate(() => localStorage.getItem("token"));
     expect(tokenBefore).toBeTruthy();
@@ -155,8 +146,8 @@ test.describe("Autentisering – registrering, inloggning, session", () => {
 
     const tokenAfter = await page.evaluate(() => localStorage.getItem("token"));
     expect(tokenAfter).toBeNull();
-    await expect(page.locator('text=Skapa konto')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('text=Jag har redan ett konto')).toBeVisible();
+    await expect(page.locator('text=Create account')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('text=I already have an account')).toBeVisible();
 
     console.log("✅ Utloggning: rensar token och återgår till landing");
   });
@@ -170,18 +161,17 @@ test.describe("Autentisering – registrering, inloggning, session", () => {
     });
     
     await page.goto("/");
-    await page.click('text=Skapa konto');
-    await page.fill('input[placeholder="Användarnamn"]', username);
-    await page.fill('input[placeholder="E-post"]', "annan@test.com");
-    await page.fill('input[placeholder="För- och efternamn"]', "Annan");
-    await page.fill('input[placeholder="Lösenord"]', "AnnatPass123!");
+    await page.click('text=Create account');
+    await page.fill('input[placeholder="Username"]', username);
+    await page.fill('input[placeholder="Email"]', "annan@test.com");
+    await page.fill('input[placeholder="Full name"]', "Annan");
+    await page.fill('input[placeholder="Password"]', "TestPass123!");
     await page.click('button[type="submit"]');
     await page.waitForTimeout(2000);
     
-    await expect(page.locator('input[placeholder="Användarnamn"]')).toBeVisible();
+    await expect(page.locator('input[placeholder="Username"]')).toBeVisible();
     const bodyText = await page.textContent('body');
     expect(bodyText).toContain("Användarnamnet är redan upptaget");
-    
     console.log("✅ Registrering: dubbelt username blockeras med felmeddelande");
   });
 });
