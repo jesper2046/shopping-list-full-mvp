@@ -1,188 +1,149 @@
 # Shopping List – Full MVP
 
-Mörkt, mobilfokuserat inköpslistprogram med admin-panel, dark mode och E2E-tester.
+A mobile-first shopping list application with dark mode, admin panel, PostgreSQL backend, and Playwright E2E testing.
 
-## Stack
+## Tech Stack
 
-| Del | Teknik | Port |
-|-----|--------|------|
-| **Frontend** | React 19 + Vite + Tailwind CSS 4 + TypeScript | 5183 |
-| **Backend** | Express + TypeScript + PostgreSQL (pg) | 8001 |
-| **Databas** | PostgreSQL 15 (Docker) | 5432 |
-| **Tester** | Playwright (E2E) | — |
+- **Frontend:** React 19, Vite, Tailwind CSS 4, TypeScript
+- **Backend:** Express, TypeScript, PostgreSQL
+- **Database:** PostgreSQL 15 (Docker)
+- **Testing:** Playwright E2E
 
-## Funktioner
+## Features
 
-### Användarflöde
-- **Listor**: Skapa, byta namn, ta bort
-- **Varor**: Lägg till, kryssa av (flyttar till *Slutförda*), stjärnmärkning (favoriter), ta bort
-- **Slutförda**: Expanderbar sektionsvy för avkryssade varor
-- **Dark mode**: Default mörkt, toggle i användarmenyn (kräver inloggning), sparar i localStorage
-- **Responsiv**: Mobile-first, 42–48px tapp-targets, max-bredd ~460px
+### Users
+- Create, rename, and delete lists
+- Add, complete, favorite, and delete items
+- Expandable completed-items section
+- Dark mode with saved preference
+- Responsive mobile-first design
 
-### Admin-panel (användarnamn: admin)
-- **Översikt**: Statistik (användare, listor, varor) + senaste händelser med pagination
-- **Användare**: Lista alla registrerade användare
-- **Listor**: Alla listor i systemet med ägare och antal varor
-- **Varor**: Alla varor i systemet
+### Admin
+- Dashboard with statistics
+- Recent activity feed with pagination
+- View all users, lists, and items
 
-### Landningssida (separat)
-- **URL**: /landing (serveras av backend, ej React-appen)
-- **Syfte**: Presenterar appen för nya besökare med CTA-knappar
-- **Ingen dark mode-toggle** – mörkt läge är default, toggle visas först efter inloggning
-- **Teknisk**: Ren HTML/CSS/JS i frontend/landing/, serveras statiskt via Express
+### Landing Page
+- Available at `/landing`
+- Static HTML/CSS/JS served by Express
 
-## Kom igång lokalt
+## Getting Started
 
-### Förutsättningar
-- Docker (för PostgreSQL)
+### Prerequisites
+
 - Node.js 20+
+- Docker
 
-### Starta allt
+### Start Database
 
 ```bash
-# 1. Starta PostgreSQL (körs i bakgrunden)
 docker compose up -d
-
-# Vänta några sekunder så att PostgreSQL hinner starta
-docker compose ps
 ```
 
+### Start Backend
+
 ```bash
-# 2. Backend – kompilera och starta
 cd backend
-npm install          # körs en gång
-npm run build        # kompilerar TypeScript till dist/
-node dist/index.js   # startar Express-API på http://localhost:8001
+npm install
+npm run build
+node dist/index.js
 ```
 
-```bash
-# 3. Frontend – starta dev-server (ny terminal)
-cd frontend
-npm install          # körs en gång
-npm run dev          # Vite dev server på http://localhost:5183
-```
-
-- App: http://localhost:5183
-- API: http://localhost:8001 (backend proxar /api till denna port)
-- Landing: http://localhost:8001/landing
-- Admin: logga in med admin / admin
-| Användare | Lösenord | Roll |
-|-----------|----------|------|
-| admin | admin | Admin (ser dashboard) |
-
-## Tester
-
-### Playwright E2E (96 tester)
+### Start Frontend
 
 ```bash
 cd frontend
+npm install
+npm run dev
+```
 
-# Alla tester (headless) — kräver att backend körs på :8001
+## URLs
+
+| Service | URL |
+|----------|------|
+| App | http://localhost:5183 |
+| API | http://localhost:8000 |
+| Landing | http://localhost:8000/landing |
+
+### Admin Login
+
+| Username | Password |
+|----------|----------|
+| admin | admin |
+
+## Testing
+
+Run Playwright tests:
+
+```bash
+cd frontend
+
 npm test
-
-# Med UI (interaktiv)
 npm run test:ui
-
-# Headed (synlig browser)
 npm run test:headed
 ```
 
-**Innan tester körs:** se till att backend är igång (`node dist/index.js` i backend-mappen) och PostgreSQL är igång via `docker compose up -d`. API-anrop proxas till `http://localhost:8001` enligt `playwright.config.ts`.
+Coverage includes:
 
-**Vad testerna täcker:**
-- ✅ Admin inloggning + dashboard + tab-navigering
-- ✅ Negativt: vanlig användare blockerad från admin-endpoints (403)
-- ✅ Användarflöde: lista → varor → klara → slutförda-sektion
-- ✅ Dark mode toggle i användarmenyn (kräver inloggning)
-- ✅ Navigation: lista → varor → tillbaka-pil
-- ✅ Admin recent events pagination (UI + API)
-- ✅ Användarregistrering, inloggning, auto-login, utloggning
-- ✅ Skapa lista, lägg till varor, stjärnmärkning, markera som klar
-- ✅ Sökning, delning, borttagning av listor och varor
-- ✅ Inget oändligt fetch-loop-deteckt
+- Authentication
+- User workflows
+- Admin dashboard
+- Pagination
+- Dark mode
+- Navigation
+- API authorization
 
+## Project Structure
 
-### Testfiler
-
-| Fil | Tester | Beskrivning |
-|-----|--------|-------------|
-| tests/admin.spec.ts | 3 | Admin API (token, users, 403), Admin UI (inloggning → dashboard, tab-navigering) |
-| tests/user-flow.spec.ts | 3 | Skapa lista + 10 varor, stjärnor, markera klara → slutförda, dark mode toggle, navigation |
-| tests/admin-pagination.spec.ts | 2 | Recent events pagination (UI sida 1→2→1 + API verification) |
-
-**Konfiguration** (playwright.config.ts)
-- baseURL: http://localhost:5183 (frontend)
-- API-anrop går mot http://localhost:8001 (backend)
-- webServer startar npm run dev automatiskt i CI
-- Enhet: Chromium + Mobile Chrome (Pixel 5)
-
-## Projektstruktur
-
-```
+```text
 shopping-list-full-mvp/
 ├── backend/
-│   ├── src/index.ts          # Express + API routes + admin middleware
-│   ├── dist/                 # kompilerad JS (körs i prod)
-│   └── package.json
 ├── frontend/
 │   ├── src/
-│   │   ├── App.tsx           # Huvudkomponent (router-lik, state, vyer)
-│   │   ├── main.tsx          # Entry point
-│   │   └── index.css         # Tailwind import + globala stilar
-│   ├── tests/                # Playwright E2E-tester
-│   │   ├── admin.spec.ts           # Admin API + UI
-│   │   ├── user-flow.spec.ts       # Användarflöde + dark mode + navigation
-│   │   └── admin-pagination.spec.ts # Pagination (recent events)
-│   ├── landing/              # Separat landningssida (HTML)
-│   ├── playwright.config.ts  # Playwright konfig med webServer
-│   └── package.json
+│   ├── tests/
+│   └── landing/
 ├── infrastructure/
-    ├── docker-compose.yml    # PostgreSQL
-    └── migrations/           # SQL-migreringar
-
+│   ├── docker-compose.yml
+│   └── migrations/
+└── README.md
 ```
 
+## API Highlights
 
+```text
+POST   /api/auth/register
+POST   /api/auth/login
+GET    /api/auth/me
 
-**Konfiguration** (playwright.config.ts)
-- baseURL: http://localhost:5183 (frontend)
-- API-anrop går mot http://localhost:8001 (backend)
-- webServer startar npm run dev automatiskt i CI
-- Enhet: Chromium + Mobile Chrome (Pixel 5)
+GET    /api/lists
+POST   /api/lists
+GET    /api/lists/:id/items
+POST   /api/lists/:id/items
 
-### Vad testerna täcker
-- ✅ Admin inloggning + dashboard + tab-navigering
-- ✅ Negativt: vanlig användare blockerad från admin-endpoints (403)
-- ✅ Användarflöde: lista → varor → klara → slutförda-sektion
-- ✅ Dark mode toggle i användarmenyn (kräver inloggning)
-- ✅ Navigation: lista → varor → tillbaka-pil
-- ✅ Admin recent events pagination (UI + API)
+GET    /api/admin/stats
+GET    /api/admin/recent
+GET    /api/admin/users
+GET    /api/admin/lists
+GET    /api/admin/items
+```
 
+## Deployment
 
-## API Endpoints (utdrag)
+See `DEPLOY.md` for deployment details.
+---
 
-| Metod | Path | Auth | Beskrivning |
-|-------|------|------|-------------|
-| POST | /api/auth/register | – | Registrera användare |
-| POST | /api/auth/login | – | Logga in, returnerar JWT |
-| GET | /api/auth/me | ✓ | Hämta nuvarande användare |
-| GET | /api/lists | ✓ | Lista mina listor |
-| POST | /api/lists | ✓ | Skapa lista |
-| GET | /api/lists/:id/items | ✓ | Lista varor i lista |
-| POST | /api/lists/:id/items | ✓ | Lägg till vara |
-| PATCH | /api/lists/:id/items/:itemId | ✓ | Uppdatera vara (completed/starred) |
-| GET | /api/admin/stats | Admin | Statistik för dashboard |
-| GET | /api/admin/recent | Admin | Senaste händelser (paginering ?page=&limit=) |
-| GET | /api/admin/users | Admin | Alla användare |
-| GET | /api/admin/lists | Admin | Alla listor |
-| GET | /api/admin/items | Admin | Alla varor |
+## Landing Page
 
-## Deployment (Översikt)
+```text
+frontend/landing/
+```
 
-- **Frontend**: npm run build → frontend/dist/ → S3 + CloudFront (eller Netlify/Vercel)
-- **Backend**: Docker-image → ECS/Fargate/EC2 + RDS PostgreSQL
-- **Landing**: frontend/landing/ → separat S3-bucket (statisk)
-- **Migreringar**: infrastructure/migrations/ körs vid deploy
+---
 
-Se DEPLOY.md för detaljer.
+## Database Migrations
+
+Location:
+
+```text
+infrastructure/migrations/
+```

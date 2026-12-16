@@ -1,147 +1,254 @@
-# Shopping List MVP – Deploy-guide (AWS eu-north-1)
+# DEPLOY.md
 
-Den här guiden låter dig ta bort och skapa upp hela miljön igen från grunden.
+# Shopping List MVP Deployment Guide
+### Cloudflare Tunnel + AWS EC2 + Supabase PostgreSQL
 
-## Förutsättningar
+This guide describes how to deploy and rebuild the entire Shopping List MVP environment from scratch.
 
-- AWS CLI installerad och inloggad (`aws login` / `aws configure`)
-- Region: `eu-north-1`
-- Default VPC med minst 3 subnet
-- Konto på Free Tier (t3.micro, db.t3.micro, S3 ingår i gratisperiod)
+---
 
-## Komponenter som skapas
+# Architecture
 
-| Komponent | Resurstyp | Beskrivning |
-|-----------|-----------|-------------|
-| Frontend | S3 bucket | Statisk webbplats med byggd React-app |
-| Backend | EC2 t3.micro | Express + pg API, körs som ec2-user |
-| Databas | RDS PostgreSQL db.t3.micro | Hanterad databas, schema via `schema_migrations` |
-| Säkerhet | Security Groups | EC2 får prata med RDS, endast nödvändiga portar öppna |
-
-## Steg 1: Ta bort befintlig miljö (om den finns)
-
-```bash
-aws cloudformation delete-stack --stack-name shopping-list-mvp --region eu-north-1
-aws cloudformation wait stack-delete-complete --stack-name shopping-list-mvp --region eu-north-1
-aws s3 rb s3://shopping-list-frontend-873775216534-eu-north-1 --force --region eu-north-1
+```text
+Users
+  │
+  ▼
+Cloudflare
+  │
+  ├── Frontend (React + PWA)
+  │
+  └── API Tunnel
+         │
+         ▼
+      AWS EC2
+      Express API
+         │
+         ▼
+   Supabase PostgreSQL
 ```
 
-## Steg 2: Skapa infrastruktur med CloudFormation
+## Components
+
+| Component | Description |
+|------------|-------------|
+| Frontend | React + Vite application with PWA support |
+| Backend | Express API running on AWS EC2 (t3.micro) |
+| Database | Supabase PostgreSQL |
+| Networking | Cloudflare Named Tunnel |
+| Authentication | JWT |
+| PWA | Installable Progressive Web App |
+
+---
+
+# Prerequisites
+
+- Node.js 20+
+- AWS CLI configured (`aws configure`)
+- Supabase account and database
+- Cloudflare account
+- `cloudflared` installed
+- Git access to repository
+
+---
+
+# Cloudflare Tunnel
+
+Tunnel name:
+
+```text
+shopping-list-api
+```
+
+Hostname:
+
+```text
+api.jesper-renck.workers.dev
+```
+
+The EC2 instance establishes an outbound connection to Cloudflare using `cloudflared`, so no inbound ports are required for API access.
+
+## Create Tunnel
+
+```bash
+cloudflared tunnel create shopping-list-api
+```
+
+## Create DNS Route
+
+```bash
+cloudflared tunnel route dns shopping-list-api api.jesper-renck.workers.dev
+```
+
+> The hostname must be associated with a Cloudflare-managed domain.
+
+---
+
+# Deploy Infrastructure
+
+## Remove Existing Stack
+
+```bash
+aws cloudformation delete-stack \
+  --stack-name shopping-list-mvp \
+  --region eu-north-1
+
+aws cloudformation wait stack-delete-complete \
+  --stack-name shopping-list-mvp \
+  --region eu-north-1
+```
+
+## Create Infrastructure
 
 ```bash
 aws cloudformation create-stack \
   --stack-name shopping-list-mvp \
-  --template-body file://infrastructure/cloudformation.yaml \
-  --parameters \
-    ParameterKey=VPCId,ParameterValue=vpc-0011916acd79a577a \
-    ParameterKey=SubnetId1,ParameterValue=subnet-08c5c954ee49e521c \
-    ParameterKey=SubnetId2,ParameterValue=subnet-0ea0fef19363b78d0 \
-    ParameterKey=SubnetId3,ParameterValue=subnet-06dd8575b5cc4b7fe \
-    ParameterKey=DBPassword,ParameterValue=ShoppingList12345 \
+  --template-body file://infrastructure/cloudformation_ec_only.yaml \
   --capabilities CAPABILITY_NAMED_IAM \
   --region eu-north-1
 ```
 
-Vänta på att stacken blir klar:
+Wait for completion:
 
 ```bash
-aws cloudformation wait stack-create-complete --stack-name shopping-list-mvp --region eu-north-1
+aws cloudformation wait stack-create-complete \
+  --stack-name shopping-list-mvp \
+  --region eu-north-1
 ```
 
-Hämta outputs:
+View outputs:
 
 ```bash
-aws cloudformation describe-stacks --stack-name shopping-list-mvp --region eu-north-1 --query "Stacks[0].Outputs" --output table
+aws cloudformation describe-stacks \
+  --stack-name shopping-list-mvp \
+  --region eu-north-1 \
+  --query "Stacks[0].Outputs" \
+  --output table
 ```
 
-## Steg 3: Bygg och deploya frontend
+---
 
-Från projektets rot:
+# Backend Configuration
 
-```bash
-# Bygg frontend (Vite bygger utan typkontroll, fungerar trots TS-fel)
-cd frontend
-npx vite build
+Configure the following environment variables:
 
-# Synka till S3
-aws s3 sync dist/ s3://shopping-list-frontend-873775216534-eu-north-1 --delete --region eu-north-1
+```env
+DB_HOST=
+DB_USER=
+DB_PASSWORD=
+DB_NAME=
+PORT=8000
 ```
 
-## Steg 4: Verifiera att allt fungerar
+## Important
 
-Backend:
+The backend requires a successful database connection.
 
-```bash
-curl http://<EC2-PUBLIC-IP>:8000/api/auth/check-username?username=test
-```
+If Supabase is unavailable:
 
-Frontend:
+- API startup fails
+- Authentication is unavailable
+- No degraded mode is provided
 
-```bash
-curl http://shopping-list-frontend-873775216534-eu-north-1.s3-website.eu-north-1.amazonaws.com/
-```
+---
 
-## Steg 5: Ta bort allt (när du är klar)
-
-```bash
-aws cloudformation delete-stack --stack-name shopping-list-mvp --region eu-north-1
-aws cloudformation wait stack-delete-complete --stack-name shopping-list-mvp --region eu-north-1
-aws s3 rb s3://shopping-list-frontend-873775216534-eu-north-1 --force --region eu-north-1
-```
-
-## Viktiga filer i repot
-
-| Fil | Roll |
-|-----|------|
-| `infrastructure/cloudformation.yaml` | Hela infrastrukturen som kod |
-| `infrastructure/migrations/001_init.sql` | Databasschema (körs automatiskt av backenden) |
-| `infrastructure/deploy-migrations.sql` | Manuell migreringskörning (alternativ till backend-auto) |
-| `backend/src/index.ts` | Backend-kod med `umzug` migreringskörare + `dotenv` |
-| `frontend/src/App.tsx` | Frontend, `API`-pekar mot EC2-IP |
-| `frontend/vite.config.ts` | Vite + `vite-plugin-pwa` (manifest, service worker, Workbox precache) |
-| `frontend/src/pwa.ts` | Service worker registrering + update-prompt (`registerSW`, `promptUpdate`, `onUpdateReady`) |
-| `frontend/src/components/UpdatePrompt.tsx` | Uppdateringsdialog vid ny SW-version |
-| `frontend/public/icons/` | PWA-ikoner (180×180, 192×192, 512×512, maskable 512×512) |
-| `backend/package.json` | Beroenden: `express`, `pg`, `umzug`, `dotenv` |
-
-## PWA (Progressive Web App)
-
-Frontendet är byggt som en PWA med `vite-plugin-pwa`:
-
-- **Manifest** (`manifest.webmanifest`): name, short_name, lang=sv, standalone, scope="/", ikoner 192/512/maskable
-- **Service Worker** (`sw.js`): Workbox generateSW, precachar 14 resurser (index.html, JS, CSS, ikoner, manifest, favicon), `navigateFallback: /index.html` med `/api/` i denylist
-- **iPhone-metadata**: `apple-mobile-web-app-capable`, `apple-touch-icon`, `viewport-fit=cover`, `theme-color`
-- **Uppdateringsprompt**: `UpdatePrompt`-komponent visas när ny SW-version väntar (`SKIP_WAITING` + `window.location.reload()`)
-- **Offline**: App-skalet laddas från SW-cache; IndexedDB + sync-kö för offline-ändringar som synkas när man får uppkoppling igen
-
-### Deploy av PWA till S3
-
-PWA-builden består av statiska filer i `dist/` och fungerar direkt med S3 statisk webbplats:
+# Frontend Build
 
 ```bash
 cd frontend
-npx vite build          # genererar dist/ med sw.js, manifest.webmanifest, workbox-*.js
-aws s3 sync dist/ s3://<frontend-bucket> --delete --region eu-north-1
+
+npm install
+npm run build
 ```
 
-S3 levererar alla filer som statiska — service worker registreras automatiskt eftersom `/sw.js` finns i rotvägen.
+The build output is generated in:
 
-## Cloudflare som HTTPS/DNS-lager
+```text
+frontend/dist/
+```
 
-Cloudflare kan läggas framför nuvarande arkitektur (S3 frontend + EC2 backend + RDS databas):
+---
 
-| Lager | Nuvarande | Med Cloudflare |
-|-------|-----------|----------------|
-| DNS | — (ingen domän ännu) | Cloudflare DNS för din egen domän |
-| HTTPS | — (ingen TLS ännu) | Cloudflare SSL/TLS (Flexible/Full/Full Strict) |
-| Frontend | S3 direkt | Cloudflare → S3 (via CNAME eller Cloudflare Tunnel) |
-| Backend | EC2 direkt (port 8000 öppen) | Cloudflare Tunnel → EC2 (inget inkommande port 8000 behövs) |
+# Health Check
 
-För en **namngiven Cloudflare Tunnel** behöver du en egen domän (~$10–15/år beroende på TLD). Tunneln själv är kostnadsfri. Tunnel ansluter utifrån till Cloudflare, så du slipper öppna inkommande portar på EC2.
+Verify the backend:
 
-Anonyma `trycloudflare.com`-tunnlar fungerar bara för tillfällig testning och blockeras ofta av nätverksbrandväggar (port 7844).
+```bash
+curl https://api.jesper-renck.workers.dev/api/health
+```
 
-- Backendens `UserData` i CloudFormation installerar Node.js 16 via NodeSource (Node 18/22 kräver nyare glibc än Amazon Linux 2 har).
-- Backendens `.env` skapas automatiskt av CloudFormation med `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `PORT`.
-- Backendens `runMigrations()` körs vid uppstart och applicerar bara nya migreringsfiler från `infrastructure/migrations/`.
-- Databasen sparas i RDS och överlever omstart av EC2.
+Expected response:
+
+```json
+{
+  "status": "ok",
+  "timestamp": "..."
+}
+```
+
+Requirements:
+
+- EC2 running
+- Cloudflare tunnel connected
+- Supabase reachable
+- `/api/health` endpoint available
+
+---
+
+# Progressive Web App (PWA)
+
+The frontend is configured using `vite-plugin-pwa`.
+
+## Included Features
+
+- Web App Manifest
+- Service Worker
+- Install Prompt
+- Offline app-shell caching
+- Update notifications
+- Mobile and maskable icons
+
+## Offline Behavior
+
+The service worker caches the application shell and static assets.
+
+Offline synchronization is implemented, local changes can be queued and synchronized when connectivity returns.
+
+---
+
+# Database Migrations
+
+Migrations are stored in:
+
+```text
+infrastructure/migrations/
+```
+
+Pending migrations are automatically applied during backend startup.
+
+---
+
+# Repository Files
+
+| File | Purpose |
+|--------|----------|
+| `infrastructure/cloudformation_adapted.yaml` | Infrastructure as code |
+| `frontend/src/App.tsx` | Main application |
+| `frontend/vite.config.ts` | Vite and PWA configuration |
+| `frontend/src/pwa.ts` | Service worker registration |
+| `frontend/src/components/UpdatePrompt.tsx` | PWA update notification |
+| `frontend/public/icons/` | PWA icons |
+| `backend/package.json` | Backend dependencies |
+
+---
+
+# Remove Environment
+
+```bash
+aws cloudformation delete-stack \
+  --stack-name shopping-list-mvp \
+  --region eu-north-1
+
+aws cloudformation wait stack-delete-complete \
+  --stack-name shopping-list-mvp \
+  --region eu-north-1
+```
