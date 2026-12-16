@@ -1,7 +1,5 @@
 import { test, expect } from '@playwright/test';
-
-const BASE_URL = 'http://localhost:5173';
-const API_URL = 'http://localhost:8000';
+import { BASE_URL, API_URL } from "./test-config";
 
 test('profil-popupen har stor avatar och enkel stängknapp', async ({ page, request }) => {
   const username = 'profile-test-' + Date.now();

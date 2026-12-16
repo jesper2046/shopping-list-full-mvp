@@ -2,14 +2,15 @@
 // Kör med: npx playwright test tests/user-flow.spec.ts
 
 import { test, expect } from "@playwright/test";
+import type { Page, APIRequestContext } from "@playwright/test";
 
-const BASE_URL = "http://localhost:5173";
+const BASE_URL = "http://localhost:4174";
 const API_URL = "http://localhost:8000";
 
 let userToken = "";
 let username = "";
 
-async function registerAndLogin(page, request) {
+async function registerAndLogin(page: Page, request: APIRequestContext) {
   username = "user-flow-" + Date.now();
   const password = "TestPass123!";
   
@@ -26,7 +27,7 @@ async function registerAndLogin(page, request) {
   userToken = data.token;
   
   await page.goto(BASE_URL);
-  await page.evaluate((t) => localStorage.setItem("token", t), userToken);
+  await page.evaluate((t: string) => localStorage.setItem("token", t), userToken);
   await page.reload();
 }
 
@@ -117,10 +118,7 @@ test.describe("Användarflöde – lista, varor, slutförda", () => {
     // Om vi inte är på listvyn, försök via JavaScript
     const listaInputVisible = await page.locator('input[placeholder="Ny lista"]').isVisible();
     if (!listaInputVisible) {
-      await page.evaluate(() => {
-        const btn = document.querySelector('button[aria-label="Tillbaka till listor"]');
-        if (btn) btn.click();
-      });
+      await page.locator('button[aria-label="Tillbaka till listor"]').click();
       await page.waitForTimeout(2000);
     }
 

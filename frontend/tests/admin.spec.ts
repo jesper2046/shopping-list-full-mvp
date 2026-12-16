@@ -3,16 +3,13 @@
 
 import { test, expect } from "@playwright/test";
 
-const BASE_URL = "http://localhost:5173";
 const API_URL = "http://localhost:8000";
 
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "admin";
 
 let adminToken = "";
-let adminUserId = 0;
 let regularToken = "";
-let regularUserId = 0;
 let regularUsername = "";
 
 test.use({ navigationTimeout: 30000, actionTimeout: 30000 });
@@ -42,7 +39,6 @@ test.describe("Admin – inloggning och funktioner", () => {
     expect(loginAdmin.ok()).toBeTruthy();
     const adminBody = await loginAdmin.json();
     adminToken = adminBody.token;
-    adminUserId = adminBody.user.id;
     expect(adminBody.user.username).toBe(ADMIN_USERNAME);
 
     const regUser = await request.post(API_URL + "/api/auth/register", {
@@ -61,7 +57,6 @@ test.describe("Admin – inloggning och funktioner", () => {
     expect(loginUser.ok()).toBeTruthy();
     const userBody = await loginUser.json();
     regularToken = userBody.token;
-    regularUserId = userBody.user.id;
 
     await request.post(API_URL + "/api/lists", {
       headers: {

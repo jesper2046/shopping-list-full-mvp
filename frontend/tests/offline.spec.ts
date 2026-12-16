@@ -2,11 +2,10 @@
 // Kör med: npx playwright test tests/offline.spec.ts
 
 import { test, expect } from "@playwright/test";
+import type { Page, APIRequestContext } from "@playwright/test";
+import { BASE_URL, API_URL } from "./test-config";
 
-const BASE_URL = "http://localhost:5173";
-const API_URL = "http://localhost:8000";
-
-async function registerAndLogin(page: any, request: any, prefix: string) {
+async function registerAndLogin(page: Page, request: APIRequestContext, prefix: string) {
   const username = prefix + "-" + Date.now();
   const password = "TestPass123!";
 

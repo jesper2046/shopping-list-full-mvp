@@ -11,7 +11,6 @@ const ADMIN_PASSWORD = "admin";
 
 let adminToken = "";
 let regularToken = "";
-let regularUserId = 0;
 let regularUsername = "";
 
 test.use({ navigationTimeout: 30000, actionTimeout: 30000 });
@@ -50,7 +49,6 @@ test.describe("Admin – recent events pagination", () => {
     expect(loginUser.ok()).toBeTruthy();
     const userBody = await loginUser.json();
     regularToken = userBody.token;
-    regularUserId = userBody.user.id;
 
     // Skapa en lista med 15 varor (för att få >10 events)
     const listRes = await request.post(API_URL + "/api/lists", {

@@ -1,8 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
-
-const BASE_URL = 'http://localhost:5173';
-const API_URL = 'http://localhost:8000';
+import { BASE_URL, API_URL } from "./test-config";
 
 async function createUser(request: APIRequestContext, prefix: string) {
   const username = prefix + '-' + Date.now();

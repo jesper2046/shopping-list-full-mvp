@@ -3,9 +3,6 @@
 
 import { test, expect } from "./fixtures/auth";
 
-const BASE_URL = "http://localhost:5173";
-const API_URL = "http://localhost:8000";
-
 
 
 test.describe("Autentisering – registrering, inloggning, session", () => {

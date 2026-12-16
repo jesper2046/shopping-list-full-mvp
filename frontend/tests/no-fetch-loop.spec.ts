@@ -2,9 +2,7 @@
 // Kör med: npx playwright test tests/no-fetch-loop.spec.ts
 
 import { test, expect } from "@playwright/test";
-
-const BASE_URL = "http://localhost:5173";
-const API_URL = "http://localhost:8000";
+import { BASE_URL, API_URL } from "./test-config";
 
 test.describe("Ingen oändlig fetch-loop", () => {
 

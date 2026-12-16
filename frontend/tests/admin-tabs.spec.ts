@@ -121,7 +121,7 @@ test.describe("Admin – tabs: Users, Lists, Items", () => {
   test("Admin – Users tab: visar användare + pagination", async ({ page, request }) => {
     await loginAsAdmin({ page, request });
     await page.getByRole('button', { name: /Användare/ }).first().click();
-    await page.waitForFunction(() => document.body.textContent.includes('Alla användare'));
+    await page.waitForFunction(() => document.body?.textContent?.includes('Alla användare'));
     await expect(page.getByRole('heading', { name: 'Alla användare' })).toBeVisible({ timeout: 10000 });
     await expect(page.locator(`text=${ADMIN_USERNAME}`)).toBeVisible({ timeout: 10000 });
     const pagination = page.locator('text=Sida');
@@ -135,7 +135,7 @@ test.describe("Admin – tabs: Users, Lists, Items", () => {
   test("Admin – Lists tab: visar alla listor med ägare och item-count", async ({ page, request }) => {
     await loginAsAdmin({ page, request });
     await page.getByRole('button', { name: /Alla listor/ }).click();
-    await page.waitForFunction(() => document.body.textContent.includes('Alla listor'));
+    await page.waitForFunction(() => document.body?.textContent?.includes('Alla listor'));
     await expect(page.getByRole('heading', { name: 'Alla listor' })).toBeVisible({ timeout: 10000 });
     await expect(page.locator('.space-y-3 > div').first()).toBeVisible({ timeout: 10000 });
     const pagination = page.locator('text=Sida');
@@ -149,7 +149,7 @@ test.describe("Admin – tabs: Users, Lists, Items", () => {
   test("Admin – Items tab: visar alla varor med lista och ägare", async ({ page, request }) => {
     await loginAsAdmin({ page, request });
     await page.getByRole('button', { name: /Alla varor/ }).click();
-    await page.waitForFunction(() => document.body.textContent.includes('Alla varor'));
+    await page.waitForFunction(() => document.body?.textContent?.includes('Alla varor'));
     await expect(page.getByRole('heading', { name: 'Alla varor' })).toBeVisible({ timeout: 10000 });
     await expect(page.locator('.space-y-3 > div').first()).toBeVisible({ timeout: 10000 });
     const pagination = page.locator('text=Sida');
