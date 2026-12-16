@@ -3,6 +3,28 @@
 ## Overview
 Translate all user-facing Swedish text in the frontend to English. This impacts 15 component files and 15 Playwright test files. Work in logical parts to minimize risk and enable incremental verification.
 
+## Standard Build & Serve Procedure (run before EVERY verification step)
+
+```bash
+# 1. Kill any existing frontend on port 4174
+pkill -f "vite preview" 2>/dev/null || true
+pkill -f "node.*4174" 2>/dev/null || true
+# Windows alternative if needed:
+# taskkill /F /IM node.exe /FI "WINDOWTITLE eq *4174*" 2>nul || true
+
+# 2. Full production build
+cd frontend && npm run build
+
+# 3. Serve built assets on port 4174 (background)
+cd frontend && npx vite preview --port 4174 --host > ../vite-preview.log 2>&1 &
+sleep 3  # wait for server to be ready
+
+# 4. Verify server is up
+curl -s http://localhost:4174 > /dev/null && echo "✅ Frontend ready on 4174" || echo "❌ Frontend failed to start"
+```
+
+> Run this before **every** verification step below. Tests use `BASE_URL = "http://localhost:4174"`.
+
 ---
 
 ## Part 1: Landing Page & Auth Flow
@@ -42,6 +64,9 @@ Translate all user-facing Swedish text in the frontend to English. This impacts 
 - `text=Användarnamnet är redan upptaget` → `text=Username already taken`
 
 ### Verification
+
+**Before running tests, execute the [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step).**
+
 ```bash
 cd frontend && npx playwright test tests/auth.spec.ts tests/landing-delete.spec.ts
 ```
@@ -76,6 +101,9 @@ cd frontend && npx playwright test tests/auth.spec.ts tests/landing-delete.spec.
 - `button[aria-label="Sök"]` → `button[aria-label="Search"]`
 
 ### Verification
+
+**Before running tests, execute the [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step).**
+
 ```bash
 cd frontend && npx playwright test tests/user-flow.spec.ts -g "navigering"
 cd frontend && npx playwright test tests/search.spec.ts -g "användare kan söka"
@@ -112,6 +140,9 @@ cd frontend && npx playwright test tests/search.spec.ts -g "användare kan söka
 - `button[aria-label="Tillbaka till listor"]` → `button[aria-label="Back to lists"]`
 
 ### Verification
+
+**Before running tests, execute the [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step).**
+
 ```bash
 cd frontend && npx playwright test tests/user-flow.spec.ts -g "skapa lista"
 cd frontend && npx playwright test tests/collaboration.spec.ts
@@ -145,6 +176,9 @@ cd frontend && npx playwright test tests/collaboration.spec.ts
 - `text="Lista: Handla mat"` → `text="List: Handla mat"` (list name stays as-is)
 
 ### Verification
+
+**Before running tests, execute the [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step).**
+
 ```bash
 cd frontend && npx playwright test tests/search.spec.ts
 ```
@@ -182,6 +216,9 @@ cd frontend && npx playwright test tests/search.spec.ts
 - Update all selectors to English equivalents
 
 ### Verification
+
+**Before running tests, execute the [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step).**
+
 ```bash
 cd frontend && npx playwright test tests/share.spec.ts
 ```
@@ -230,6 +267,9 @@ cd frontend && npx playwright test tests/share.spec.ts
 - `admin-pagination.spec.ts`: update pagination text
 
 ### Verification
+
+**Before running tests, execute the [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step).**
+
 ```bash
 cd frontend && npx playwright test tests/admin.spec.ts tests/admin-tabs.spec.ts tests/admin-pagination.spec.ts
 ```
@@ -246,6 +286,9 @@ cd frontend && npx playwright test tests/admin.spec.ts tests/admin-tabs.spec.ts 
 - Update any hardcoded Swedish selectors in these test files
 
 ### Verification
+
+**Before running tests, execute the [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step).**
+
 ```bash
 cd frontend && npx playwright test tests/offline.spec.ts tests/pwa.spec.ts tests/pwa-offline.spec.ts tests/profile-modal.spec.ts tests/no-fetch-loop.spec.ts tests/online-connection.spec.ts
 ```
@@ -255,6 +298,8 @@ cd frontend && npx playwright test tests/offline.spec.ts tests/pwa.spec.ts tests
 
 ## Part 8: Full Regression
 **Run all tests together**
+
+**Before running tests, execute the [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step).**
 
 ```bash
 cd frontend && npx playwright test
