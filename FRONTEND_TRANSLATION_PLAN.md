@@ -32,6 +32,7 @@ curl -s http://localhost:4174 > /dev/null && echo "✅ Frontend ready on 4174" |
 
 ## Part 1: Landing Page & Auth Flow
 **Files:** `Landing.tsx`, `ChangePasswordModal.tsx`, `UserModal.tsx`
+**Strings distributed across 3 files:** Landing.tsx (hero + general auth), ChangePasswordModal.tsx (password change flow), UserModal.tsx (profile actions)
 **Tests:** `auth.spec.ts`, `landing-delete.spec.ts`
 
 ### Component Changes
@@ -91,7 +92,7 @@ cd frontend && npx playwright test tests/auth.spec.ts tests/landing-delete.spec.
 ```
 - Run auth tests — all pass
 - Run landing-delete test — all pass
-- Visual check: open `http://localhost:4174` — landing page shows English
+- Visual check: open `http://localhost:4174` — landing page shows English, **aria-labels match visible text**
 
 ---
 
@@ -135,7 +136,7 @@ cd frontend && npx playwright test tests/user-flow.spec.ts -g "navigation"
 cd frontend && npx playwright test tests/search.spec.ts -g "user can search"
 ```
 - Run navigation tests — all pass
-- Visual check: create list, verify English labels
+- Visual check: create list, verify English labels, **aria-labels match visible text**
 
 ---
 
@@ -179,7 +180,7 @@ cd frontend && npx playwright test tests/collaboration.spec.ts
 ```
 - Run main user flow test — all pass
 - Run collaboration test — all pass
-- Visual check: add items, star, complete, verify English
+- Visual check: add items, star, complete, verify English, **keep `buttonLabel="+"` as symbolic, aria-labels match visible text**
 
 ---
 
@@ -214,7 +215,7 @@ cd frontend && npx playwright test tests/collaboration.spec.ts
 cd frontend && npx playwright test tests/search.spec.ts
 ```
 - All search tests pass
-- Visual check: open search, verify English
+- Visual check: open search, verify English, **aria-labels match visible text**
 
 ---
 
@@ -260,7 +261,7 @@ cd frontend && npx playwright test tests/search.spec.ts
 cd frontend && npx playwright test tests/share.spec.ts
 ```
 - Share modal tests pass
-- Visual check: share list, invite, remove member
+- Visual check: share list, invite, remove member, **aria-labels match visible text**
 
 ---
 
@@ -297,7 +298,7 @@ cd frontend && npx playwright test tests/share.spec.ts
 | Nästa → | Next → |
 | Klar / Öppen | Done / Open |
 | ★ Favorit | ★ Favorite |
-| **Date locale** `toLocaleString('sv-SE')` | **Change to** `toLocaleString('en-US')` |
+| **Date locale** `toLocaleString('sv-SE')` → `toLocaleString('en-US')` **[code change: format runtime, not UI text]** |
 
 ### Test Updates — `admin.spec.ts`
 - Test titles: translate all Swedish → English
@@ -319,7 +320,7 @@ cd frontend && npx playwright test tests/share.spec.ts
 cd frontend && npx playwright test tests/admin.spec.ts tests/admin-tabs.spec.ts tests/admin-pagination.spec.ts
 ```
 - All admin tests pass
-- Visual check: navigate all admin tabs
+- Visual check: navigate all admin tabs, **aria-labels match visible text**
 
 ---
 
@@ -346,7 +347,7 @@ cd frontend && npx playwright test tests/admin.spec.ts tests/admin-tabs.spec.ts 
 ```bash
 cd frontend && npx playwright test tests/offline.spec.ts tests/pwa.spec.ts tests/pwa-offline.spec.ts tests/profile-modal.spec.ts tests/online-connection.spec.ts
 ```
-- All pass
+- All pass, **aria-labels match visible text**
 
 ---
 
@@ -396,6 +397,7 @@ After each part's verification, kill the background preview server:
 - [ ] `npx playwright test <relevant-tests>` — all pass
 - [ ] Manual visual check in browser at `http://localhost:4174`
 - [ ] No console errors
+- [ ] **Aria-labels match visible text for accessibility**
 - [ ] Git diff shows only expected changes
 - [ ] Cleanup background preview server
 
