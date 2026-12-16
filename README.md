@@ -57,6 +57,14 @@ npm install
 npm run dev
 ```
 
+### Start Frontend with full build (PWA)
+
+```bash
+cd frontend
+npm run build
+npm run preview
+```
+
 ## URLs
 
 | Service | URL |
@@ -74,6 +82,7 @@ npm run dev
 ## Testing
 
 Run Playwright tests:
+Prequisite: always run frontend with production build 'npm run preview' to be sure PWA works properly
 
 ```bash
 cd frontend

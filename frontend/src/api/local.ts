@@ -1,4 +1,4 @@
-import type { DbItem, SyncQueueEntry, SyncOpType, DbMeta } from '../types/offline';
+import type { DbItem, SyncQueueEntry } from '../types/offline';
 
 const DB_NAME = 'shoppinglist_offline';
 const DB_VERSION = 2;
@@ -10,7 +10,7 @@ function openDb(): Promise<IDBDatabase> {
   const request = indexedDB.open(DB_NAME, DB_VERSION);
 
   request.onupgradeneeded = (event: IDBVersionChangeEvent) => {
-    const db = event.target!.result as IDBDatabase;
+    const db = (event.target as IDBOpenDBRequest).result as IDBDatabase;
 
     if (!db.objectStoreNames.contains('lists')) {
       const listsStore = db.createObjectStore('lists', { keyPath: 'id' });

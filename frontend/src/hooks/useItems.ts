@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { getItems as apiGetItems, addItem as apiAddItem, updateItem as apiUpdateItem, deleteItem as apiDeleteItem } from '../api/lists';
 import { getItems as localGetItems, saveItem as localSaveItem, deleteItemLocally as localDeleteItem, enqueue as localEnqueue, removeFromQueue } from '../api/local';
 import type { Item } from '../types';

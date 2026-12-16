@@ -1,4 +1,3 @@
-import type { DbItem } from '../types/offline';
 import { getItems as localGetItems } from './local';
 
 const API_BASE = '';

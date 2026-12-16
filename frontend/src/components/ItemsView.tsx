@@ -7,14 +7,13 @@ import { ShareModal } from './ShareModal';
 interface ItemsViewProps {
   list: { id: number; name: string; is_owner?: boolean } | null;
   onBack: () => void;
-  onLogout: () => void;
 }
 
 function sortItems(arr: Item[]): Item[] {
   return [...arr].sort((a, b) => (b.starred || 0) - (a.starred || 0));
 }
 
-export function ItemsView({ list, onBack, onLogout }: ItemsViewProps) {
+export function ItemsView({ list, onBack }: ItemsViewProps) {
   const { items, loading, loadItems, addItem, toggleItem, toggleStarred, updateItem } = useItems();
   const [newItemName, setNewItemName] = useState('');
   const [showCompleted, setShowCompleted] = useState(true);

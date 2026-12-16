@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Shopping List App', () => {
   test.use({ navigationTimeout: 30000, actionTimeout: 30000 });
-  const BASE_URL = 'http://localhost:5182';
+  const BASE_URL = 'http://localhost:4174';
 
   test('1. hela flödet: registrera, logga in, skapa lista, lägg till vara, kryssa av', async ({ page }) => {
     const timestamp = Date.now();

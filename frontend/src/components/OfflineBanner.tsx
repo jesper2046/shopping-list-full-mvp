@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 export function OfflineBanner({ isOnline, queueLength }: { isOnline: boolean; queueLength: number }) {
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed] = useState(false);
 
   if (isOnline || dismissed) return null;
 

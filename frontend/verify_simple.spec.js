@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Shopping List App - enkel navigation', () => {
-  const BASE_URL = 'http://localhost:5182';
+  const BASE_URL = 'http://localhost:4174';
 
   test('gå till register-sidan', async ({ page }) => {
     await page.goto(BASE_URL);

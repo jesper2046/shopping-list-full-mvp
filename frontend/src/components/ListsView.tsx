@@ -1,4 +1,4 @@
-import { useState, KeyboardEvent } from 'react';
+import { useState } from 'react';
 import { useLists } from '../hooks/useLists';
 import { useAuth } from '../hooks/AuthContext';
 import { AddItemFooter } from './AddItemFooter';
@@ -8,7 +8,6 @@ import type { List, User } from '../types';
 import { ShareModal } from './ShareModal';
 
 interface ListsViewProps {
-  token: string | null;
   onSelectList: (list: List) => void;
   user: User | null;
   onLogout: () => void;
@@ -26,20 +25,13 @@ function getInitials(fullName?: string, username?: string): string {
   return username?.[0]?.toUpperCase() || '?';
 }
 
-export function ListsView({ token, onSelectList, user, onLogout, onSearch }: ListsViewProps) {
+export function ListsView({ onSelectList, user, onLogout, onSearch }: ListsViewProps) {
   const { lists, loading, createList, deleteList } = useLists();
   const { logout } = useAuth();
   const [newListName, setNewListName] = useState('');
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; listId: number | null }>({ isOpen: false, listId: null });
   const [shareList, setShareList] = useState<List | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-
-  const handleCreateList = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      createList(newListName);
-      setNewListName('');
-    }
-  };
 
   const handleDeleteList = (e: React.MouseEvent, listId: number) => {
     e.stopPropagation();

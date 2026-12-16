@@ -100,7 +100,6 @@ function AppContent() {
     <Layout>
       {token && view === 'lists' && (
         <ListsView
-          token={token}
           onSelectList={handleSelectList}
           user={user}
           onLogout={handleLogout}
@@ -117,7 +116,6 @@ function AppContent() {
         <ItemsView
           list={selectedList}
           onBack={handleBackFromItems}
-          onLogout={handleLogout}
         />)}
 
       {token && view === 'admin' && (

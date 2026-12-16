@@ -1,10 +1,14 @@
-import { getQueue, removeFromQueue, updateAttempt, saveItem, getItems, deleteItemLocally } from './local';
+import { getQueue as localGetQueue, removeFromQueue, updateAttempt, saveItem, getItems, deleteItemLocally } from './local';
 
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAYS = [1000, 2000, 4000]; // ms
 
 async function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function getQueue(): Promise<any[]> {
+  return localGetQueue();
 }
 
 export async function syncAll(): Promise<void> {
