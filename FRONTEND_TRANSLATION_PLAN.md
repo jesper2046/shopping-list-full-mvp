@@ -1,16 +1,18 @@
 # Frontend Translation Plan: Swedish → English
 
 ## Overview
-Translate all user-facing Swedish text in the frontend to English. This impacts 15 component files and 15 Playwright test files. Work in logical parts to minimize risk and enable incremental verification.
+Translate all user-facing Swedish text in the frontend to English. This impacts 15 component files and 14 Playwright test files. Work in logical parts to minimize risk and enable incremental verification.
+
+**No Swedish should remain** — including test titles (`test("...")`), test descriptions, comments, and selectors.
+
+---
 
 ## Standard Build & Serve Procedure (run before EVERY verification step)
 
 ```bash
-# 1. Kill any existing frontend on port 4174
-pkill -f "vite preview" 2>/dev/null || true
-pkill -f "node.*4174" 2>/dev/null || true
-# Windows alternative if needed:
-# taskkill /F /IM node.exe /FI "WINDOWTITLE eq *4174*" 2>nul || true
+# 1. Kill any existing frontend on port 4174 (Windows + git-bash compatible)
+# Try pkill first (works in git-bash), fallback to taskkill for native Windows
+(pkill -f "vite preview" 2>/dev/null || true) && (taskkill /F /IM node.exe /FI "WINDOWTITLE eq *vite*" 2>nul || true) || true
 
 # 2. Full production build
 cd frontend && npm run build
@@ -24,6 +26,7 @@ curl -s http://localhost:4174 > /dev/null && echo "✅ Frontend ready on 4174" |
 ```
 
 > Run this before **every** verification step below. Tests use `BASE_URL = "http://localhost:4174"`.
+> Log file: `shopping-list-full-mvp/vite-preview.log`
 
 ---
 
@@ -54,7 +57,8 @@ curl -s http://localhost:4174 > /dev/null && echo "✅ Frontend ready on 4174" |
 | Profilbild | Profile picture |
 | Logga ut | Log out |
 
-### Test Updates (auth.spec.ts)
+### Test Updates — `auth.spec.ts`
+- Test titles: `"registrering: visar formulär..."` → `"registration: shows form..."`, `"inloggning: visar formulär..."` → `"login: shows form..."`, etc. (all Swedish titles → English)
 - `text=Skapa konto` → `text=Create account`
 - `text=Jag har redan ett konto` → `text=I already have an account`
 - `input[placeholder="Användarnamn"]` → `input[placeholder="Username"]`
@@ -62,6 +66,21 @@ curl -s http://localhost:4174 > /dev/null && echo "✅ Frontend ready on 4174" |
 - `input[placeholder="För- och efternamn"]` → `input[placeholder="Full name"]`
 - `input[placeholder="Lösenord"]` → `input[placeholder="Password"]`
 - `text=Användarnamnet är redan upptaget` → `text=Username already taken`
+
+### Test Updates — `landing-delete.spec.ts`
+- Test titles: `"Landingssida: visar hero..."` → `"Landing page: shows hero..."`, `"Borttagning: ta bort lista..."` → `"Deletion: delete list..."`, etc.
+- `text=Den enkla listan för dig och din familj` → `text=The simple list for you and your family`
+- `text=Skapa konto` → `text=Create account`
+- `text=Jag har redan ett konto` → `text=I already have an account`
+- `input[placeholder="Användarnamn"]` → `input[placeholder="Username"]`
+- `input[placeholder="E-post"]` → `input[placeholder="Email"]`
+- `input[placeholder="För- och efternamn"]` → `input[placeholder="Full name"]`
+- `input[placeholder="Lösenord"]` → `input[placeholder="Password"]`
+- `input[placeholder="Ny lista"]` → `input[placeholder="New list"]`
+- `button[aria-label="Ta bort lista"]` → `button[aria-label="Delete list"]`
+- `text="Ta bort lista"` (modal title) → `text="Delete list"`
+- `button:has-text("Ta bort")` (modal confirm) → `button:has-text("Delete")`
+- `text=Slutförda (2)` → `text=Completed (2)`
 
 ### Verification
 
@@ -95,7 +114,14 @@ cd frontend && npx playwright test tests/auth.spec.ts tests/landing-delete.spec.
 | Användarmeny | User menu |
 | Sök | Search |
 
-### Test Updates
+### Test Updates — `user-flow.spec.ts` (navigation tests)
+- Test titles: `"navigering: lista → varor → tillbaka till listor"` → `"navigation: list → items → back to lists"`, `"navigering: texten Listor är klickbar"` → `"navigation: Lists text is clickable"`
+- `input[placeholder="Ny lista"]` → `input[placeholder="New list"]`
+- `button[aria-label="Tillbaka till listor"]` → `button[aria-label="Back to lists"]`
+- `button[aria-label="Sök"]` → `button[aria-label="Search"]`
+- `text=Listor` (heading) → `text=Lists`
+
+### Test Updates — `search.spec.ts` (list creation steps)
 - `input[placeholder="Ny lista"]` → `input[placeholder="New list"]`
 - `button[aria-label="Tillbaka till listor"]` → `button[aria-label="Back to lists"]`
 - `button[aria-label="Sök"]` → `button[aria-label="Search"]`
@@ -105,8 +131,8 @@ cd frontend && npx playwright test tests/auth.spec.ts tests/landing-delete.spec.
 **Before running tests, execute the [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step).**
 
 ```bash
-cd frontend && npx playwright test tests/user-flow.spec.ts -g "navigering"
-cd frontend && npx playwright test tests/search.spec.ts -g "användare kan söka"
+cd frontend && npx playwright test tests/user-flow.spec.ts -g "navigation"
+cd frontend && npx playwright test tests/search.spec.ts -g "user can search"
 ```
 - Run navigation tests — all pass
 - Visual check: create list, verify English labels
@@ -132,19 +158,23 @@ cd frontend && npx playwright test tests/search.spec.ts -g "användare kan söka
 | Lägg till en vara... | Add an item... |
 | Lägg till (aria-label) | Add |
 
-### Test Updates (user-flow.spec.ts)
+### Test Updates — `user-flow.spec.ts` (main flow test)
+- Test title: `"skapa lista, lägg till 10 varor, markera klara, stjärnmärkning"` → `"create list, add 10 items, mark complete, star items"`
 - `input[placeholder="Lägg till en vara..."]` → `input[placeholder="Add an item..."]`
 - `button[aria-label="Markera som favorit"]` → `button[aria-label="Add to favorites"]`
 - `button[aria-label="Ta bort favorit"]` → `button[aria-label="Remove from favorites"]`
 - `text=Slutförda (5)` → `text=Completed (5)`
 - `button[aria-label="Tillbaka till listor"]` → `button[aria-label="Back to lists"]`
 
+### Test Updates — `collaboration.spec.ts`
+- Update any Swedish selectors (check file for placeholders, aria-labels)
+
 ### Verification
 
 **Before running tests, execute the [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step).**
 
 ```bash
-cd frontend && npx playwright test tests/user-flow.spec.ts -g "skapa lista"
+cd frontend && npx playwright test tests/user-flow.spec.ts -g "create list"
 cd frontend && npx playwright test tests/collaboration.spec.ts
 ```
 - Run main user flow test — all pass
@@ -169,7 +199,8 @@ cd frontend && npx playwright test tests/collaboration.spec.ts
 | Vad letar du efter? Du kan söka i uppgifter, steg och anteckningar | What are you looking for? You can search items, steps, and notes |
 | Lista: {name} | List: {name} |
 
-### Test Updates (search.spec.ts)
+### Test Updates — `search.spec.ts`
+- Test titles: `"användare kan söka efter uppgifter..."` → `"user can search for items..."`, `"sökning utan träffar visar inga träffar-meddelande"` → `"search with no results shows no results message"`
 - `input[placeholder="Sök efter vara…"]` → `input[placeholder="Search for item…"]`
 - `button[aria-label="Sök"]` → `button[aria-label="Search"]`
 - `text=/Inga träffar för/` → `text=/No results for/`
@@ -212,8 +243,14 @@ cd frontend && npx playwright test tests/search.spec.ts
 | Ta bort (default) | Delete (default) |
 | Avbryt (default) | Cancel (default) |
 
-### Test Updates (share.spec.ts)
-- Update all selectors to English equivalents
+### Test Updates — `share.spec.ts`
+- Test titles: `"ägare ser dela-ikonen och kan öppna/stänga dela-modal"` → `"owner sees share icon and can open/close share modal"`, `"två användare kan registreras och loggas in"` → `"two users can register and log in"`
+- `input[placeholder="Ny lista"]` → `input[placeholder="New list"]`
+- `button[aria-label="Dela lista"]` → `button[aria-label="Share list"]`
+- `h2:has-text("Dela")` → `h2:has-text("Share")`
+- `input[placeholder="t.ex. anna"]` → `input[placeholder="e.g. anna"]`
+- `button:has-text("Bjud in")` → `button:has-text("Invite")`
+- `button[aria-label="Stäng"]` → `button[aria-label="Close"]`
 
 ### Verification
 
@@ -229,7 +266,7 @@ cd frontend && npx playwright test tests/share.spec.ts
 
 ## Part 6: Admin Panel
 **Files:** `AdminView.tsx`, `AdminTabs.tsx`, `AdminItems.tsx`, `AdminRecent.tsx`, `AdminUsers.tsx`, `AdminLists.tsx`
-**Tests:** `admin.spec.ts`, `admin-tabs.spec.ts`, `admin-pagination.spec.ts`, `admin-users.spec.ts` (if exists)
+**Tests:** `admin.spec.ts`, `admin-tabs.spec.ts`, `admin-pagination.spec.ts`
 
 ### Component Changes
 | Swedish | English |
@@ -260,11 +297,19 @@ cd frontend && npx playwright test tests/share.spec.ts
 | Nästa → | Next → |
 | Klar / Öppen | Done / Open |
 | ★ Favorit | ★ Favorite |
+| **Date locale** `toLocaleString('sv-SE')` | **Change to** `toLocaleString('en-US')` |
 
-### Test Updates
-- `admin.spec.ts`: update all text selectors
-- `admin-tabs.spec.ts`: update tab labels
-- `admin-pagination.spec.ts`: update pagination text
+### Test Updates — `admin.spec.ts`
+- Test titles: translate all Swedish → English
+- Update all text selectors to English equivalents
+
+### Test Updates — `admin-tabs.spec.ts`
+- Test titles: translate all Swedish → English
+- Tab labels: `"Översikt"` → `"Overview"`, `"Användare"` → `"Users"`, `"Listor"` → `"Lists"`, `"Varor"` → `"Items"`
+
+### Test Updates — `admin-pagination.spec.ts`
+- Test titles: translate all Swedish → English
+- Pagination text: `"← Föregående"` → `"← Previous"`, `"Sida {x} av {y}"` → `"Page {x} of {y}"`, `"Nästa →"` → `"Next →"`
 
 ### Verification
 
@@ -278,19 +323,28 @@ cd frontend && npx playwright test tests/admin.spec.ts tests/admin-tabs.spec.ts 
 
 ---
 
-## Part 7: Offline, PWA, Profile Modal, No-Fetch-Loop
+## Part 7: Offline, PWA, Profile Modal
 **Files:** (no component changes — these test files only)
-**Tests:** `offline.spec.ts`, `pwa.spec.ts`, `pwa-offline.spec.ts`, `profile-modal.spec.ts`, `no-fetch-loop.spec.ts`, `online-connection.spec.ts`
+**Tests:** `offline.spec.ts`, `pwa.spec.ts`, `pwa-offline.spec.ts`, `profile-modal.spec.ts`, `online-connection.spec.ts`
 
-### Test Updates
-- Update any hardcoded Swedish selectors in these test files
+### Test Updates — `profile-modal.spec.ts`
+- Test title: `"profil-popupen har stor avatar och enkel stängknapp"` → `"profile popup has large avatar and simple close button"`
+- `getByRole('button', { name: 'Användarmeny' })` → `getByRole('button', { name: 'User menu' })`
+- `getByRole('button', { name: 'Stäng profil' })` → `getByRole('button', { name: 'Close profile' })`
+- `getByRole('img', { name: 'Profilbild' })` → `getByRole('img', { name: 'Profile picture' })`
+- `getByRole('heading', { name: 'Profil', exact: true })` → `getByRole('heading', { name: 'Profile', exact: true })`
+- `getByRole('button', { name: 'Byt lösenord' })` → `getByRole('button', { name: 'Change password' })`
+- `getByRole('button', { name: 'Logga ut' })` → `getByRole('button', { name: 'Log out' })`
+
+### Test Updates — Other test files
+- `offline.spec.ts`, `pwa.spec.ts`, `pwa-offline.spec.ts`, `online-connection.spec.ts`: translate test titles and any Swedish selectors to English
 
 ### Verification
 
 **Before running tests, execute the [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step).**
 
 ```bash
-cd frontend && npx playwright test tests/offline.spec.ts tests/pwa.spec.ts tests/pwa-offline.spec.ts tests/profile-modal.spec.ts tests/no-fetch-loop.spec.ts tests/online-connection.spec.ts
+cd frontend && npx playwright test tests/offline.spec.ts tests/pwa.spec.ts tests/pwa-offline.spec.ts tests/profile-modal.spec.ts tests/online-connection.spec.ts
 ```
 - All pass
 
@@ -309,6 +363,15 @@ cd frontend && npx playwright test
 
 ---
 
+## Cleanup After Verification
+After each part's verification, kill the background preview server:
+
+```bash
+(pkill -f "vite preview" 2>/dev/null || true) && (taskkill /F /IM node.exe /FI "WINDOWTITLE eq *vite*" 2>nul || true) || true
+```
+
+---
+
 ## Execution Order Summary
 
 | Part | Components | Tests | Est. Time |
@@ -319,7 +382,7 @@ cd frontend && npx playwright test
 | 4 | SearchView | search | 15 min |
 | 5 | ShareModal, ConfirmModal | share | 15 min |
 | 6 | AdminView, AdminTabs, AdminItems, AdminRecent, AdminUsers, AdminLists | admin, admin-tabs, admin-pagination | 30 min |
-| 7 | (test-only files) | offline, pwa, pwa-offline, profile-modal, no-fetch-loop, online-connection | 15 min |
+| 7 | (test-only files) | offline, pwa, pwa-offline, profile-modal, online-connection | 15 min |
 | 8 | Full regression | all | 10 min |
 
 **Total: ~2.5 hours**
@@ -328,16 +391,20 @@ cd frontend && npx playwright test
 
 ## Verification Checklist Per Part
 - [ ] Component files edited and saved
-- [ ] Test files updated to match new English text
+- [ ] Test files updated: **titles, selectors, comments** — no Swedish remains
+- [ ] [Standard Build & Serve Procedure](#standard-build--serve-procedure-run-before-every-verification-step) executed
 - [ ] `npx playwright test <relevant-tests>` — all pass
 - [ ] Manual visual check in browser at `http://localhost:4174`
 - [ ] No console errors
 - [ ] Git diff shows only expected changes
+- [ ] Cleanup background preview server
 
 ---
 
 ## Notes
 - Keep `buttonLabel="+"` in AddItemFooter (already symbolic)
 - List names created by users (e.g., "Handla mat") stay as-is — only UI chrome translates
-- Date formatting in AdminRecent uses `toLocaleString('sv-SE')` — change to `'en-US'`
+- Date formatting in `AdminRecent.tsx`: `toLocaleString('sv-SE')` → `toLocaleString('en-US')`
 - Aria-labels must match visible text for accessibility
+- `npm run build` = `tsc && vite build` (verified in package.json)
+- Log file: `shopping-list-full-mvp/vite-preview.log`
