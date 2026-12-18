@@ -1,9 +1,9 @@
-// E2E-tester för sökning av uppgifter över alla listor
-// Kör med: npx playwright test tests/search.spec.ts
+// E2E tests for search items across all lists
+// Run with: npx playwright test tests/search.spec.ts
 
 import { test, expect } from "./fixtures/auth";
 
-test.describe("Sökning av uppgifter", () => {
+test.describe("Search items", () => {
 
   test.beforeEach(async ({ page, auth }) => {
     await auth.cleanupDb();
@@ -11,130 +11,130 @@ test.describe("Sökning av uppgifter", () => {
     await auth.clearAuth();
   });
 
-  test("användare kan söka efter uppgifter i alla listor och se vilket lista de tillhör", async ({ page, auth }) => {
+  test("user can search for items across all lists and see which list they belong to", async ({ page, auth }) => {
     await auth.registerUser({ username: "search-user-" + Date.now(), email: "search-user@test.com", password: "TestPass123!", fullName: "Test User" });
 
-    // Skapa två listor med varor
-    await page.fill('input[placeholder="Ny lista"]', "Handla mat");
+    // Create two lists with items
+    await page.fill('input[placeholder="New list"]', "Buy groceries");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    await page.locator('text="Handla mat"').click();
+    await page.locator('text="Buy groceries"').click();
     await page.waitForTimeout(1000);
 
-    await page.locator('input[placeholder="Lägg till en vara..."]').fill("Mjölk");
+    await page.locator('input[placeholder="Add an item..."]').fill("Milk");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(300);
 
-    await page.locator('input[placeholder="Lägg till en vara..."]').fill("Bröd");
+    await page.locator('input[placeholder="Add an item..."]').fill("Bread");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(300);
 
-    // Gå tillbaka till listvyn - vänta på att "Ny lista" input dyker upp
-    await page.locator('button[aria-label="Tillbaka till listor"]').click({ force: true });
+    // Go back to list view - wait for "New list" input to appear
+    await page.locator('button[aria-label="Back to lists"]').click({ force: true });
     await page.waitForTimeout(2000);
 
-    // Om vi inte är på listvyn, försök via JavaScript
-    const listaInputVisible = await page.locator('input[placeholder="Ny lista"]').isVisible();
-    if (!listaInputVisible) {
+    // If not on list view, try via JavaScript
+    const listInputVisible = await page.locator('input[placeholder="New list"]').isVisible();
+    if (!listInputVisible) {
       await page.evaluate(() => {
-        const btn = document.querySelector('button[aria-label="Tillbaka till listor"]') as HTMLElement | null;
+        const btn = document.querySelector('button[aria-label="Back to lists"]') as HTMLElement | null;
         if (btn) btn.click();
       });
       await page.waitForTimeout(2000);
     }
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('input[placeholder="New list"]')).toBeVisible({ timeout: 15000 });
 
-    // Skapa en andra lista
-    await page.fill('input[placeholder="Ny lista"]', "Handla bygg");
+    // Create a second list
+    await page.fill('input[placeholder="New list"]', "Buy building supplies");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    await page.locator('text="Handla bygg"').click();
+    await page.locator('text="Buy building supplies"').click();
     await page.waitForTimeout(1000);
 
-    await page.locator('input[placeholder="Lägg till en vara..."]').fill("Skruv");
+    await page.locator('input[placeholder="Add an item..."]').fill("Screw");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(300);
 
-    // Gå tillbaka till listvyn
-    await page.locator('button[aria-label="Tillbaka till listor"]').click({ force: true });
+    // Go back to list view
+    await page.locator('button[aria-label="Back to lists"]').click({ force: true });
     await page.waitForTimeout(2000);
-    await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('input[placeholder="New list"]')).toBeVisible({ timeout: 15000 });
 
-    // Klicka på förstoringsglaset
-    await page.locator('button[aria-label="Sök"]').click({ force: true });
+    // Click search icon
+    await page.locator('button[aria-label="Search"]').click({ force: true });
     await page.waitForTimeout(3000);
 
-    // Om sökvyn inte öppnas, försök via JavaScript direkt
-    const searchVisible = await page.locator('input[placeholder="Sök efter vara…"]').isVisible();
+    // If search view doesn't open, try via JavaScript directly
+    const searchVisible = await page.locator('input[placeholder="Search for item..."]').isVisible();
     if (!searchVisible) {
       await page.evaluate(() => {
-        const btn = document.querySelector('button[aria-label="Sök"]') as HTMLElement | null;
+        const btn = document.querySelector('button[aria-label="Search"]') as HTMLElement | null;
         if (btn) btn.click();
       });
       await page.waitForTimeout(3000);
     }
 
-    // Vänta på att sökvyn öppnas och input-fältet blir synligt
-    await page.locator('input[placeholder="Sök efter vara…"]').waitFor({ state: 'visible', timeout: 10000 });
+    // Wait for search view to open and input field to become visible
+    await page.locator('input[placeholder="Search for item..."]').waitFor({ state: 'visible', timeout: 10000 });
 
-    // Sök efter "Mjölk"
-    await page.locator('input[placeholder="Sök efter vara…"]').fill("Mjölk");
+    // Search for "Milk"
+    await page.locator('input[placeholder="Search for item..."]').fill("Milk");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    // Sökresultatet ska visa Mjölk och lista "Handla mat"
-    await expect(page.locator('text="Mjölk"')).toBeVisible();
-    await expect(page.locator('text="Lista: Handla mat"')).toBeVisible();
+    // Search result should show Milk and list "Buy groceries"
+    await expect(page.locator('text="Milk"')).toBeVisible();
+    await expect(page.locator('text="List: Buy groceries"')).toBeVisible();
 
-    // Rensa och sök efter "Skruv"
-    await page.locator('input[placeholder="Sök efter vara…"]').fill("");
-    await page.locator('input[placeholder="Sök efter vara…"]').fill("Skruv");
+    // Clear and search for "Screw"
+    await page.locator('input[placeholder="Search for item..."]').fill("");
+    await page.locator('input[placeholder="Search for item..."]').fill("Screw");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    // Sökresultatet ska visa Skruv och lista "Handla bygg"
-    await expect(page.locator('text="Skruv"')).toBeVisible();
-    await expect(page.locator('text="Lista: Handla bygg"')).toBeVisible();
+    // Search result should show Screw and list "Buy building supplies"
+    await expect(page.locator('text="Screw"')).toBeVisible();
+    await expect(page.locator('text="List: Buy building supplies"')).toBeVisible();
 
-    console.log("✅ Användare kan söka efter uppgifter och se vilket lista de tillhör");
+    console.log("✅ User can search for items and see which list they belong to");
   });
 
-  test("sökning utan träffar visar inga träffar-meddelande", async ({ page, auth }) => {
+  test("search without hits shows no hits message", async ({ page, auth }) => {
     await auth.registerUser({ username: "search-empty-" + Date.now(), email: "search-empty@test.com", password: "TestPass123!", fullName: "Test User" });
 
-    // Skapa en lista utan varor
-    await page.fill('input[placeholder="Ny lista"]', "Tom lista");
+    // Create a list without items
+    await page.fill('input[placeholder="New list"]', "Empty list");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    // Klicka på förstoringsglaset
-    await page.locator('button[aria-label="Sök"]').click({ force: true });
+    // Click search icon
+    await page.locator('button[aria-label="Search"]').click({ force: true });
     await page.waitForTimeout(3000);
 
-    // Om sökvyn inte öppnas, försök via JavaScript direkt
-    const searchVisible = await page.locator('input[placeholder="Sök efter vara…"]').isVisible();
+    // If search view doesn't open, try via JavaScript directly
+    const searchVisible = await page.locator('input[placeholder="Search for item..."]').isVisible();
     if (!searchVisible) {
       await page.evaluate(() => {
-        const btn = document.querySelector('button[aria-label="Sök"]') as HTMLElement | null;
+        const btn = document.querySelector('button[aria-label="Search"]') as HTMLElement | null;
         if (btn) btn.click();
       });
       await page.waitForTimeout(3000);
     }
 
-    // Vänta på att sökvyn öppnas och input-fältet blir synligt
-    await page.locator('input[placeholder="Sök efter vara…"]').waitFor({ state: 'visible', timeout: 10000 });
+    // Wait for search view to open and input field to become visible
+    await page.locator('input[placeholder="Search for item..."]').waitFor({ state: 'visible', timeout: 10000 });
 
-    // Sök efter något som inte finns
-    await page.locator('input[placeholder="Sök efter vara…"]').fill("Ickeförekommande vara");
+    // Search for something that doesn't exist
+    await page.locator('input[placeholder="Search for item..."]').fill("Non-existent item");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    // Ska visa inga träffar
-    await expect(page.locator('text=/Inga träffar för/')).toBeVisible();
+    // Should show no hits
+    await expect(page.locator('text=/No (hits|results|matches) (for|found)/i')).toBeVisible();
 
-    console.log("✅ Sökning utan träffar visar meddelande");
+    console.log("✅ Search without hits shows no hits message");
   });
 
 });

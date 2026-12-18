@@ -114,7 +114,7 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
                   setEditItemName(item.name);
                 }}
                 className="p-1 rounded-lg hover:bg-[#2a2a2e] text-slate-400 hover:text-white transition-colors opacity-0 group-hover:opacity-100"
-                aria-label="Redigera vara"
+                aria-label="Edit item"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -128,7 +128,7 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
           <button
             onClick={() => toggleStarred(list!.id, item.id, item.starred === 1 ? 0 : 1)}
             className="bg-transparent border-none cursor-pointer p-1 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-indigo-400 transition-colors"
-            aria-label={item.starred === 1 ? 'Ta bort favorit' : 'Markera som favorit'}
+            aria-label={item.starred === 1 ? 'Remove from favorites' : 'Add to favorites'}
           >
             {item.starred === 1 ? '★' : '☆'}
           </button>
@@ -146,12 +146,12 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
                   <button
                     className="flex items-start gap-2 text-indigo-500 font-bold text-lg p-4 min-h-[48px] hover:bg-[#17171e] transition-colors"
                     onClick={onBack}
-                    aria-label="Tillbaka till listor"
+                    aria-label="Back to lists"
                   >
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <polyline points="15 18 9 12 15 6" />
                       </svg>
-                    <span className="text-slate-400 font-medium text-sm mt-2">Listor</span>
+                    <span className="text-slate-400 font-medium text-sm mt-2">Lists</span>
                   </button>
                 </div>
                 <div className="flex items-start gap-2">
@@ -161,7 +161,7 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
                   <button
                       onClick={(e) => { e.stopPropagation(); setShareOpen(true); }}
                       className="p-1 rounded-lg hover:bg-[#2a2a2e] transition-colors text-slate-400 hover:text-indigo-400"
-                      aria-label="Dela lista"
+                      aria-label="Share list"
                     >
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -182,7 +182,7 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
 
                   {openItems.length === 0 && !loading && (
                     <div className="text-center py-8 text-slate-400 text-sm">
-                      Inga varor i listan ännu. Lägg till din första vara ovan!
+                      No items in list yet. Add your first item above!
                     </div>
                   )}
                 </div>
@@ -205,7 +205,7 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
                       >
                         <polyline points="6 9 12 15 18 9" />
                       </svg>
-                      <span className="font-medium text-lg">Slutförda ({completedItems.length})</span>
+                      <span className="font-medium text-lg">Completed ({completedItems.length})</span>
                     </button>
 
                     {showCompleted && (
@@ -217,7 +217,7 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
                 )}
 
         {loading && (
-          <div className="text-center py-8 text-slate-400">Laddar varor...</div>
+          <div className="text-center py-8 text-slate-400">Loading items...</div>
         )}
       </main>
 

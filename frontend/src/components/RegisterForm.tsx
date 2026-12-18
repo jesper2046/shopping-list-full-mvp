@@ -32,7 +32,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
       }
     } catch (err: unknown) {
       console.error('RegisterForm: error caught:', err);
-      setError(err instanceof Error ? err.message : 'Registrering misslyckades');
+      setError(err instanceof Error ? err.message : 'Registration failed');
     }
     console.log('RegisterForm: handleSubmit finished');
   };

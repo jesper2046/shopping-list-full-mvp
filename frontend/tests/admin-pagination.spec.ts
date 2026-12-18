@@ -3,11 +3,8 @@
 
 import { test, expect } from "@playwright/test";
 import { loginAsAdmin } from "./helpers/admin-login";
+import { API_URL, ADMIN_USERNAME, ADMIN_PASSWORD } from "./test-config";
 
-const API_URL = "http://localhost:8000";
-
-const ADMIN_USERNAME = "admin";
-const ADMIN_PASSWORD = "admin";
 
 let adminToken = "";
 let regularToken = "";
@@ -27,7 +24,8 @@ test.describe("Admin – recent events pagination", () => {
     });
     if (!regAdmin.ok()) {
       const body = await regAdmin.json();
-      expect(body.error).toContain("Användarnamnet är redan upptaget");
+      const errorMsg = String(body.error ?? "").toLowerCase();
+      expect(errorMsg.includes("already registered") || errorMsg.includes("användarnamnet är redan upptaget")).toBeTruthy();
     }
 
     const loginAdmin = await request.post(API_URL + "/api/auth/login", {
@@ -63,7 +61,7 @@ test.describe("Admin – recent events pagination", () => {
     for (let i = 1; i <= 15; i++) {
       await request.post(API_URL + "/api/lists/" + listId + "/items", {
         headers: { Authorization: "Bearer " + regularToken, "Content-Type": "application/json" },
-        data: { name: "Pagination vara " + i },
+        data: { name: "Pagination item " + i },
       });
     }
   });
@@ -91,43 +89,43 @@ test.describe("Admin – recent events pagination", () => {
     console.log("✅ API pagination: total=" + data1.pagination.total + ", pages=" + data1.pagination.totalPages);
   });
 
-  test("admin recent events: sida 1 visar 10 nyaste, sida 2 visar äldre (inkl. lista-skapande)", async ({ page, request }) => {
+  test("admin recent events: page 1 shows 10 latest, page 2 shows older (incl. list creation)", async ({ page, request }) => {
     await loginAsAdmin({ page, request });
 
-    // Verifiera sida 1 - ska visa 10 varor (nyaste först)
-    await expect(page.locator('text=Senaste händelser')).toBeVisible();
+    // Verify page 1 - should show 10 items (latest first)
+    await expect(page.locator('text=Recent events')).toBeVisible();
     
-    // Räkna händelser på sida 1
-    const page1Events = page.locator('.space-y-2 > div:has-text("Pagination vara")');
+    // Count events on page 1
+    const page1Events = page.locator('.space-y-2 > div:has-text("Pagination item")');
     const count1 = await page1Events.count();
     expect(count1).toBe(10);
     
-    // Första ska vara "Pagination vara 15" (nyast)
-    await expect(page.locator('text=Pagination vara 15').first()).toBeVisible();
+    // First should be "Pagination item 15" (newest)
+    await expect(page.locator('text=Pagination item 15').first()).toBeVisible();
 
-    // Klicka "Nästa →"
-    await page.locator('button:has-text("Nästa →")').click();
+    // Click "Next →"
+    await page.locator('button:has-text("Next →")').click();
     await page.waitForResponse(r => r.url().includes('/api/admin/recent?page=2') && r.status() === 200);
     await page.waitForTimeout(500);
 
-    // Verifiera sida 2 - ska visa kvarvarande 5 varor + lista-skapande + user-skapande
+    // Verify page 2 - should show remaining 5 items + list creation + user creation
     const page2Events = page.locator('.space-y-2 > div');
     const count2 = await page2Events.count();
-    expect(count2).toBeGreaterThanOrEqual(5); // minst 5 varor + lista + user
+    expect(count2).toBeGreaterThanOrEqual(5); // at least 5 items + list + user
 
-    // Första på sida 2 ska vara list-skapandet "Pagination lista"
-    await expect(page.locator('text=Pagination lista').first()).toBeVisible();
+    // First on page 2 should be list creation "Pagination list"
+    await expect(page.locator('text=Pagination list').first()).toBeVisible();
 
-    // Klicka "← Föregående"
-    await page.locator('button:has-text("← Föregående")').click();
+    // Click "← Previous"
+    await page.locator('button:has-text("← Previous")').click();
     await page.waitForResponse(r => r.url().includes('/api/admin/recent?page=1') && r.status() === 200);
     await page.waitForTimeout(1500);
 
-    // Tillbaka på sida 1
-    const backToPage1 = page.locator('.space-y-2 > div:has-text("Pagination vara")');
+    // Back on page 1
+    const backToPage1 = page.locator('.space-y-2 > div:has-text("Pagination item")');
     await expect(backToPage1).toHaveCount(10);
-    await expect(page.locator('text=Pagination vara 15').first()).toBeVisible();
+    await expect(page.locator('text=Pagination item 15').first()).toBeVisible();
 
-    console.log("✅ Admin pagination: sida 1 (10 varor) → sida 2 (lista + övriga) → sida 1 fungerar");
+    console.log("✅ Admin pagination: page 1 (10 items) → page 2 (list + others) → page 1 works");
   });
 });

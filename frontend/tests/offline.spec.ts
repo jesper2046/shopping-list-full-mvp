@@ -1,5 +1,5 @@
-// E2E-tester för offline-stöd: ändra vara offline, synka när online
-// Kör med: npx playwright test tests/offline.spec.ts
+// E2E tests for offline support: change item offline, sync when online
+// Run with: npx playwright test tests/offline.spec.ts
 
 import { test, expect } from "@playwright/test";
 import type { Page, APIRequestContext } from "@playwright/test";
@@ -38,109 +38,109 @@ async function createListAndOpen(page: any, request: any, token: string, listNam
   const listLink = page.getByText(listName, { exact: true });
   await expect(listLink).toBeVisible({ timeout: 10000 });
   await listLink.click();
-  await expect(page.locator('input[placeholder="Lägg till en vara..."]')).toBeVisible();
+  await expect(page.locator('input[placeholder="Add an item..."]')).toBeVisible();
 }
 
-test.describe("Offline-stöd – varor", () => {
+test.describe("Offline support – items", () => {
 
-  test("ändra vara offline och synka när online igen", async ({ page, request, context }) => {
+  test("change item offline and sync when online again", async ({ page, request, context }) => {
     const { token } = await registerAndLogin(page, request, "offline-user");
-    await createListAndOpen(page, request, token, "Offline lista");
+    await createListAndOpen(page, request, token, "Offline list");
 
-    await page.fill('input[placeholder="Lägg till en vara..."]', "Offline vara");
+    await page.fill('input[placeholder="Add an item..."]', "Offline item");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    // Verifiera att varan finns
-    await expect(page.locator('text="Offline vara"')).toBeVisible();
+    // Verify item exists
+    await expect(page.locator('text="Offline item"')).toBeVisible();
 
-    // Gå offline
+    // Go offline
     await context.setOffline(true);
     await page.waitForTimeout(2000);
 
-    // Markera varan som klar (ska sparas i IndexedDB + sync_queue, inte skickas till servern)
+    // Mark item as completed (saved in IndexedDB + sync_queue, not sent to server)
     const checkbox = page.locator('input[type="checkbox"]').first();
     await checkbox.click();
     await page.waitForTimeout(1000);
 
-    // Gå online igen
+    // Go online again
     await context.setOffline(false);
     await page.waitForTimeout(5000);
 
-    // Vänta på att synk-motorn bearbetar kön (kolla att offline-bannern försvinner)
-    await expect(page.locator('text=Du är offline')).not.toBeVisible({ timeout: 15000 });
+    // Wait for sync engine to process queue (check that offline banner disappears)
+    await expect(page.locator('text=You are offline')).not.toBeVisible({ timeout: 15000 });
 
-    // Verifiera att varan fortfarande är klar (synkad till servern och tillbaka)
+    // Verify item is still completed (synced to server and back)
     await expect(checkbox).toBeChecked();
 
-    console.log("✅ Offline → ändra vara → gå online → synka fungerar");
+    console.log("✅ Offline → change item → go online → sync works");
   });
 
-  test("byta namn på vara offline och synka när online igen", async ({ page, request, context }) => {
+  test("rename item offline and sync when online again", async ({ page, request, context }) => {
     const { token } = await registerAndLogin(page, request, "offline-rename");
-    await createListAndOpen(page, request, token, "Byt namn lista");
+    await createListAndOpen(page, request, token, "Rename list");
 
-    await page.fill('input[placeholder="Lägg till en vara..."]', "Gammalt namn");
+    await page.fill('input[placeholder="Add an item..."]', "Old name");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    await expect(page.locator('text="Gammalt namn"')).toBeVisible();
+    await expect(page.locator('text="Old name"')).toBeVisible();
 
-    // Gå offline
+    // Go offline
     await context.setOffline(true);
     await page.waitForTimeout(2000);
 
-    // Byt namn på varan (klicka på redigera-ikonen)
-    await page.locator('text="Gammalt namn"').locator('xpath=following-sibling::button[contains(@aria-label, "Redigera")]').first().click();
+    // Rename item (click edit icon)
+    await page.locator('text="Old name"').locator('xpath=following-sibling::button[contains(@aria-label, "Edit")]').first().click();
     await page.waitForTimeout(1000);
 
-    // Fyll i nytt namn i redigerings-fältet (det är automatiskt fokuserat)
+    // Fill in new name in edit field (auto-focused)
     await page.keyboard.press('Meta+A');
-    await page.keyboard.type('Nytt namn');
+    await page.keyboard.type('New name');
     await page.keyboard.press("Enter");
     await page.waitForTimeout(2000);
 
-    // Gammalt namn ska vara borta från UI även offline
-    await expect(page.locator('text="Gammalt namn"')).not.toBeVisible({ timeout: 10000 });
+    // Old name should be gone from UI even offline
+    await expect(page.locator('text="Old name"')).not.toBeVisible({ timeout: 10000 });
 
-    // Gå online igen
+    // Go online again
     await context.setOffline(false);
     await page.waitForTimeout(5000);
 
-    await expect(page.locator('text=Du är offline')).not.toBeVisible({ timeout: 15000 });
+    await expect(page.locator('text=You are offline')).not.toBeVisible({ timeout: 15000 });
 
-    // Nytt namn ska vara kvar efter synkning (verifiera att gammalt inte kommer tillbaka)
-    await expect(page.locator('text="Gammalt namn"')).not.toBeVisible({ timeout: 10000 });
+    // New name should persist after sync (verify old doesn't come back)
+    await expect(page.locator('text="Old name"')).not.toBeVisible({ timeout: 10000 });
 
-    console.log("✅ Byt namn på vara offline → synka fungerar");
+    console.log("✅ Rename item offline → sync works");
   });
 
-  test("flera ändringar offline synkas i rätt ordning", async ({ page, request, context }) => {
+  test("multiple offline changes sync in correct order", async ({ page, request, context }) => {
     const { token } = await registerAndLogin(page, request, "offline-multi");
-    await createListAndOpen(page, request, token, "Multi lista");
+    await createListAndOpen(page, request, token, "Multi list");
 
-    await page.fill('input[placeholder="Lägg till en vara..."]', "Vara 1");
+    await page.fill('input[placeholder="Add an item..."]', "Item 1");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(500);
 
-    await page.fill('input[placeholder="Lägg till en vara..."]', "Vara 2");
+    await page.fill('input[placeholder="Add an item..."]', "Item 2");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(500);
 
-    await expect(page.locator('text="Vara 1"')).toBeVisible();
-    await expect(page.locator('text="Vara 2"')).toBeVisible();
+    await expect(page.locator('text="Item 1"')).toBeVisible();
+    await expect(page.locator('text="Item 2"')).toBeVisible();
 
-    // Gå offline
+    // Go offline
     await context.setOffline(true);
     await page.waitForTimeout(2000);
 
-    // Gör flera ändringar i sekvens
-    const cb1 = page.locator('text="Vara 1"').locator('xpath=preceding-sibling::input[@type="checkbox"]').first();
+    // Make multiple changes in sequence
+    const cb1 = page.locator('text="Item 1"').locator('xpath=preceding-sibling::input[@type="checkbox"]').first();
     await cb1.waitFor({ state: 'visible', timeout: 5000 });
     await cb1.click();
     await page.waitForTimeout(800);
 
-    const cb2 = page.locator('text="Vara 2"').locator('xpath=preceding-sibling::input[@type="checkbox"]').first();
+    const cb2 = page.locator('text="Item 2"').locator('xpath=preceding-sibling::input[@type="checkbox"]').first();
     await cb2.waitFor({ state: 'visible', timeout: 5000 });
     await cb2.click();
     await page.waitForTimeout(800);
@@ -148,24 +148,24 @@ test.describe("Offline-stöd – varor", () => {
     await cb1.click();
     await page.waitForTimeout(800);
 
-    // Vara 2 ska vara klar (klickad sist)
+    // Item 2 should be completed (clicked last)
     await expect(page.locator('input[type="checkbox"]:checked')).toHaveCount(1);
     await page.waitForTimeout(500);
 
-    // Gå online igen
+    // Go online again
     await context.setOffline(false);
     await page.waitForTimeout(5000);
 
-    await expect(page.locator('text=Du är offline')).not.toBeVisible({ timeout: 15000 });
+    await expect(page.locator('text=You are offline')).not.toBeVisible({ timeout: 15000 });
 
-    // Alla ändringar ska vara synkade
-    console.log("✅ Flera ändringar offline → synka i ordning fungerar");
+    // All changes should be synced
+    console.log("✅ Multiple offline changes → sync in order works");
   });
 
-  test("lägga till vara offline visar den direkt innan backend har den", async ({ page, request, context }) => {
+  test("add item offline shows it immediately before backend has it", async ({ page, request, context }) => {
     const { token } = await registerAndLogin(page, request, "offline-add");
-    const listName = "Offline tillägg " + Date.now();
-    const itemName = "Inte skickad ännu";
+    const listName = "Offline addition " + Date.now();
+    const itemName = "Not sent yet";
 
     const listResponse = await request.post(API_URL + "/api/lists", {
       headers: { Authorization: `Bearer ${token}` },
@@ -178,14 +178,14 @@ test.describe("Offline-stöd – varor", () => {
     const listLink = page.getByText(listName, { exact: true });
     await expect(listLink).toBeVisible({ timeout: 10000 });
     await listLink.click();
-    await expect(page.locator('input[placeholder="Lägg till en vara..."]')).toBeVisible();
+    await expect(page.locator('input[placeholder="Add an item..."]')).toBeVisible();
 
     await context.setOffline(true);
     await page.evaluate(() => {
       Object.defineProperty(window.crypto, 'randomUUID', { value: undefined, configurable: true });
     });
-    await page.fill('input[placeholder="Lägg till en vara..."]', itemName);
-    await page.getByRole("button", { name: "Lägg till", exact: true }).click();
+    await page.fill('input[placeholder="Add an item..."]', itemName);
+    await page.getByRole("button", { name: "Add", exact: true }).click();
 
     await expect(page.getByText(itemName, { exact: true })).toBeVisible();
 

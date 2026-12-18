@@ -15,8 +15,8 @@ export function ConfirmModal({
   onConfirm,
   title,
   message,
-  confirmText = 'Ta bort',
-  cancelText = 'Avbryt',
+  confirmText = 'Delete',
+  cancelText = 'Cancel',
   variant = 'danger',
 }: ConfirmModalProps) {
   if (!isOpen) return null;

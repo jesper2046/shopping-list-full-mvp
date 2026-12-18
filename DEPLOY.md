@@ -1,254 +1,176 @@
 # DEPLOY.md
-
 # Shopping List MVP Deployment Guide
-### Cloudflare Tunnel + AWS EC2 + Supabase PostgreSQL
+### Fully Automated: Cloudflare CLI + AWS CLI + Supabase CLI
 
-This guide describes how to deploy and rebuild the entire Shopping List MVP environment from scratch.
-
----
-
-# Architecture
-
-```text
-Users
-  │
-  ▼
-Cloudflare
-  │
-  ├── Frontend (React + PWA)
-  │
-  └── API Tunnel
-         │
-         ▼
-      AWS EC2
-      Express API
-         │
-         ▼
-   Supabase PostgreSQL
-```
-
-## Components
-
-| Component | Description |
-|------------|-------------|
-| Frontend | React + Vite application with PWA support |
-| Backend | Express API running on AWS EC2 (t3.micro) |
-| Database | Supabase PostgreSQL |
-| Networking | Cloudflare Named Tunnel |
-| Authentication | JWT |
-| PWA | Installable Progressive Web App |
+Zero manual steps. Everything via CLI: Cloudflare (wrangler/cloudflared), AWS (CloudFormation), Supabase (supabase CLI).
 
 ---
 
-# Prerequisites
-
-- Node.js 20+
-- AWS CLI configured (`aws configure`)
-- Supabase account and database
-- Cloudflare account
-- `cloudflared` installed
-- Git access to repository
-
----
-
-# Cloudflare Tunnel
-
-Tunnel name:
-
-```text
-shopping-list-api
+## Architecture
 ```
-
-Hostname:
-
-```text
-api.jesper-renck.workers.dev
-```
-
-The EC2 instance establishes an outbound connection to Cloudflare using `cloudflared`, so no inbound ports are required for API access.
-
-## Create Tunnel
-
-```bash
-cloudflared tunnel create shopping-list-api
-```
-
-## Create DNS Route
-
-```bash
-cloudflared tunnel route dns shopping-list-api api.jesper-renck.workers.dev
-```
-
-> The hostname must be associated with a Cloudflare-managed domain.
-
----
-
-# Deploy Infrastructure
-
-## Remove Existing Stack
-
-```bash
-aws cloudformation delete-stack \
-  --stack-name shopping-list-mvp \
-  --region eu-north-1
-
-aws cloudformation wait stack-delete-complete \
-  --stack-name shopping-list-mvp \
-  --region eu-north-1
-```
-
-## Create Infrastructure
-
-```bash
-aws cloudformation create-stack \
-  --stack-name shopping-list-mvp \
-  --template-body file://infrastructure/cloudformation_ec_only.yaml \
-  --capabilities CAPABILITY_NAMED_IAM \
-  --region eu-north-1
-```
-
-Wait for completion:
-
-```bash
-aws cloudformation wait stack-create-complete \
-  --stack-name shopping-list-mvp \
-  --region eu-north-1
-```
-
-View outputs:
-
-```bash
-aws cloudformation describe-stacks \
-  --stack-name shopping-list-mvp \
-  --region eu-north-1 \
-  --query "Stacks[0].Outputs" \
-  --output table
+Users -> Cloudflare
+  |
+  ├── Frontend (Pages) -> https://shopping-list-frontend.pages.dev
+  |
+  └── API Tunnel -> AWS EC2 (Express) -> Supabase PostgreSQL
+        |
+        └── Custom hostname: https://api.jesper-renck.workers.dev
 ```
 
 ---
 
-# Backend Configuration
+## Prerequisites (one-time)
+```bash
+# AWS
+aws configure                    # AWS credentials + region (eu-north-1)
 
-Configure the following environment variables:
+# Cloudflare
+npm install -g wrangler cloudflared
+wrangler login                   # or: export CLOUDFLARE_API_TOKEN=xxx; export CLOUDFLARE_ACCOUNT_ID=xxx
+cloudflared tunnel login         # authorizes cloudflared for your account
 
-```env
-DB_HOST=
-DB_USER=
-DB_PASSWORD=
-DB_NAME=
-PORT=8000
+# Supabase
+npm install -g supabase
+supabase login                   # or: export SUPABASE_ACCESS_TOKEN=xxx
+
+# Repo
+git clone https://github.com/jesper2046/shopping-list-full-mvp.git
+cd shopping-list-full-mvp
 ```
-
-## Important
-
-The backend requires a successful database connection.
-
-If Supabase is unavailable:
-
-- API startup fails
-- Authentication is unavailable
-- No degraded mode is provided
 
 ---
 
-# Frontend Build
-
+## 1. Supabase Database (CLI)
 ```bash
+# Create project (or use existing)
+supabase projects create shopping-list-mvp --region eu-central-1 --org-id <org-id> --plan free
+# -> outputs PROJECT_REF, DB_PASSWORD
+
+# Get connection details
+supabase status --project-ref <PROJECT_REF>
+# -> DB_HOST=db.<PROJECT_REF>.supabase.co, DB_PORT=5432, DB_NAME=postgres, DB_USER=postgres
+
+# Run migrations
+supabase db push --project-ref <PROJECT_REF> --file infrastructure/migrations/
+```
+
+---
+
+## 2. AWS EC2 Backend (CloudFormation)
+```bash
+# Parameters from Supabase
+export DB_HOST=db.<PROJECT_REF>.supabase.co
+export DB_PASSWORD=<DB_PASSWORD>
+
+# Deploy stack (idempotent)
+aws cloudformation deploy   --stack-name shopping-list-mvp   --template-file infrastructure/cloudformation_ec2_only.yaml   --capabilities CAPABILITY_NAMED_IAM   --region eu-north-1   --parameter-overrides     DB_HOST=$DB_HOST     DB_USERNAME=postgres     DB_PASSWORD=$DB_PASSWORD     DB_NAME=postgres     InstanceType=t3.micro
+
+# Get tunnel URL from outputs
+aws cloudformation describe-stacks   --stack-name shopping-list-mvp   --region eu-north-1   --query "Stacks[0].Outputs[?OutputKey=='TunnelCustomURL'].OutputValue"   --output text
+# -> https://api.jesper-renck.workers.dev
+```
+
+**What CloudFormation does (via user-data):**
+- Spins up t3.micro EC2 (Amazon Linux 2023)
+- Installs Node.js 20, clones repo, builds backend
+- Creates `.env` with `USE_SUPABASE=true` + DB credentials
+- Starts backend on port 8000
+- Creates Cloudflare tunnel `shopping-list-api`
+- **Creates DNS route**: `api.jesper-renck.workers.dev` -> tunnel
+- Starts tunnel forwarding to localhost:8000
+
+---
+
+## 3. Cloudflare Pages Frontend
+```bash
+# Build
 cd frontend
-
 npm install
 npm run build
+
+# Deploy with backend URL as env var
+wrangler pages deploy dist   --project-name=shopping-list-frontend   --env NEXT_PUBLIC_API_URL=https://api.jesper-renck.workers.dev
 ```
 
-The build output is generated in:
-
-```text
-frontend/dist/
-```
+**What this does:**
+- Uploads `frontend/dist` to Cloudflare Pages
+- Sets `NEXT_PUBLIC_API_URL=https://api.jesper-renck.workers.dev` at build time
+- Frontend available at: `https://shopping-list-frontend.pages.dev`
 
 ---
 
-# Health Check
-
-Verify the backend:
-
+## 4. Verify
 ```bash
+# Backend health
 curl https://api.jesper-renck.workers.dev/api/health
+# -> {"status":"ok","timestamp":"..."}
+
+# Frontend
+curl https://shopping-list-frontend.pages.dev
+# -> HTML with <title>The List</title>
+
+# Full API
+curl -X POST https://api.jesper-renck.workers.dev/api/auth/register   -H "Content-Type: application/json"   -d '{"username":"test","email":"test@test.com","password":"Test123!","fullName":"Test"}'
 ```
 
-Expected response:
-
-```json
-{
-  "status": "ok",
-  "timestamp": "..."
-}
-```
-
-Requirements:
-
-- EC2 running
-- Cloudflare tunnel connected
-- Supabase reachable
-- `/api/health` endpoint available
-
 ---
 
-# Progressive Web App (PWA)
-
-The frontend is configured using `vite-plugin-pwa`.
-
-## Included Features
-
-- Web App Manifest
-- Service Worker
-- Install Prompt
-- Offline app-shell caching
-- Update notifications
-- Mobile and maskable icons
-
-## Offline Behavior
-
-The service worker caches the application shell and static assets.
-
-Offline synchronization is implemented, local changes can be queued and synchronized when connectivity returns.
-
----
-
-# Database Migrations
-
-Migrations are stored in:
-
-```text
-infrastructure/migrations/
-```
-
-Pending migrations are automatically applied during backend startup.
-
----
-
-# Repository Files
-
-| File | Purpose |
-|--------|----------|
-| `infrastructure/cloudformation_adapted.yaml` | Infrastructure as code |
-| `frontend/src/App.tsx` | Main application |
-| `frontend/vite.config.ts` | Vite and PWA configuration |
-| `frontend/src/pwa.ts` | Service worker registration |
-| `frontend/src/components/UpdatePrompt.tsx` | PWA update notification |
-| `frontend/public/icons/` | PWA icons |
-| `backend/package.json` | Backend dependencies |
-
----
-
-# Remove Environment
-
+## Full One-Liner (after prerequisites)
 ```bash
-aws cloudformation delete-stack \
-  --stack-name shopping-list-mvp \
-  --region eu-north-1
+#!/bin/bash
+set -e
 
-aws cloudformation wait stack-delete-complete \
-  --stack-name shopping-list-mvp \
-  --region eu-north-1
+# 1. Supabase
+supabase projects create shopping-list-mvp --region eu-central-1 --plan free
+supabase db push --project-ref <PROJECT_REF> --file infrastructure/migrations/
+
+# 2. AWS Backend
+aws cloudformation deploy   --stack-name shopping-list-mvp   --template-file infrastructure/cloudformation_ec2_only.yaml   --capabilities CAPABILITY_NAMED_IAM   --region eu-north-1   --parameter-overrides     DB_HOST=db.<PROJECT_REF>.supabase.co     DB_PASSWORD=<DB_PASSWORD>     DB_NAME=postgres     DB_USERNAME=postgres
+
+# 2b. Get tunnel URL
+API_URL=$(aws cloudformation describe-stacks   --stack-name shopping-list-mvp   --region eu-north-1   --query "Stacks[0].Outputs[?OutputKey=='TunnelCustomURL'].OutputValue"   --output text)
+
+# 3. Frontend
+cd frontend
+npm install
+npm run build
+wrangler pages deploy dist   --project-name=shopping-list-frontend   --env NEXT_PUBLIC_API_URL=$API_URL
+
+echo "Deployed:"
+echo "  Frontend: https://shopping-list-frontend.pages.dev"
+echo "  API:      $API_URL"
 ```
+
+---
+
+## Cleanup
+```bash
+# AWS
+aws cloudformation delete-stack --stack-name shopping-list-mvp --region eu-north-1
+
+# Cloudflare Pages (optional)
+wrangler pages project delete shopping-list-frontend
+
+# Supabase
+supabase projects delete <PROJECT_REF>
+```
+
+---
+
+## Key Files
+| File | Purpose |
+|------|---------|
+| `infrastructure/cloudformation_ec2_only.yaml` | EC2 + Cloudflare Tunnel + DNS route |
+| `infrastructure/migrations/` | SQL migrations (auto-applied via supabase CLI) |
+| `frontend/vite.config.ts` | Vite + PWA config |
+| `backend/src/index.ts` | Express API (uses `USE_SUPABASE` flag) |
+| `backend/.env` | Created by EC2 user-data with Supabase credentials |
+
+---
+
+## Notes
+- **No manual dashboard steps** -- everything via CLI
+- **Custom hostname** `api.jesper-renck.workers.dev` created automatically via `cloudflared tunnel route dns`
+- **Frontend env var** `NEXT_PUBLIC_API_URL` injected at build time via `wrangler pages deploy --env`
+- **Backend** uses `USE_SUPABASE=true` + `DIRECT_DB_URL` from EC2 user-data
+- **Tunnel** uses named tunnel `shopping-list-api` with custom hostname `api.jesper-renck.workers.dev`

@@ -9,19 +9,19 @@ interface AdminUsersProps {
 
 export function AdminUsers({ users, pagination, loading, onPageChange }: AdminUsersProps) {
   if (loading) {
-    return <div className="text-center py-8 text-slate-400">Laddar användare...</div>;
+    return <div className="text-center py-8 text-slate-400">Loading users...</div>;
   }
 
   if (users.length === 0) {
-    return <div className="text-center py-8 text-slate-400 text-sm">Inga användare hittades</div>;
+    return <div className="text-center py-8 text-slate-400 text-sm">No users found</div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-white">Alla användare</h2>
+        <h2 className="text-lg font-bold text-white">All users</h2>
         <button className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">
-          Uppdatera
+          Refresh
         </button>
       </div>
 
@@ -36,8 +36,8 @@ export function AdminUsers({ users, pagination, loading, onPageChange }: AdminUs
             <div className="text-right shrink-0">
               <div className="text-xs text-slate-400">
                 {u.last_login
-                  ? new Date(u.last_login).toLocaleString('sv-SE')
-                  : 'Aldrig inloggad'}
+                  ? new Date(u.last_login).toLocaleString('en-US')
+                  : 'Never logged in'}
               </div>
             </div>
           </div>
@@ -55,10 +55,10 @@ export function AdminUsers({ users, pagination, loading, onPageChange }: AdminUs
                 : 'text-indigo-400 hover:bg-indigo-500/10'
             }`}
           >
-            ← Föregående
+            ← Previous
           </button>
           <span className="text-sm text-slate-400">
-            Sida {pagination.page} av {pagination.totalPages}
+            Page {pagination.page} of {pagination.totalPages}
           </span>
           <button
             onClick={() => onPageChange(pagination.page + 1)}
@@ -69,7 +69,7 @@ export function AdminUsers({ users, pagination, loading, onPageChange }: AdminUs
                 : 'text-indigo-400 hover:bg-indigo-500/10'
             }`}
           >
-            Nästa →
+            Next →
           </button>
         </div>
       )}

@@ -26,7 +26,7 @@ export function ShareModal({ listId, listName, isOwner, onClose }: ShareModalPro
       setMembers(data.members || []);
       setError('');
     } catch (e: any) {
-      setError(e.message || 'Kunde inte ladda medlemmar');
+      setError(e.message || 'Could not load members');
     }
   };
 
@@ -38,25 +38,25 @@ export function ShareModal({ listId, listName, isOwner, onClose }: ShareModalPro
     setSuccess('');
     try {
       await inviteListMember(listId, inviteUsername.trim());
-      setSuccess('Inbjudan skickad');
+      setSuccess('Invitation sent');
       setInviteUsername('');
       await loadMembers();
     } catch (e: any) {
-      setError(e.message || 'Inbjudan misslyckades');
+      setError(e.message || 'Invitation failed');
     } finally {
       setLoading(false);
     }
   };
 
   const handleRemove = async (userId: number) => {
-    if (!window.confirm('Ta bort medlem från listan?')) return;
+    if (!window.confirm('Remove member from list?')) return;
     setLoading(true);
     try {
       await removeListMember(listId, userId);
       await loadMembers();
-      setSuccess('Medlem borttagen');
+      setSuccess('Member removed');
     } catch (e: any) {
-      setError(e.message || 'Kunde inte ta bort medlem');
+      setError(e.message || 'Could not remove member');
     } finally {
       setLoading(false);
     }
@@ -72,11 +72,11 @@ export function ShareModal({ listId, listName, isOwner, onClose }: ShareModalPro
         className="bg-[#17171e] border border-[#2a2a2e] rounded-xl p-5 w-full max-w-md shadow-2xl text-white"
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold">Dela “{listName}”</h2>
+          <h2 className="text-lg font-bold">Share “{listName}”</h2>
           <button
             onClick={onClose}
             className="text-slate-400 hover:text-white transition-colors"
-            aria-label="Stäng"
+            aria-label="Close"
           >
             ×
           </button>
@@ -84,9 +84,9 @@ export function ShareModal({ listId, listName, isOwner, onClose }: ShareModalPro
 
         {/* Medlemmar */}
         <div className="mb-5">
-          <h3 className="text-sm font-medium text-slate-300 mb-3">Medlemmar</h3>
+          <h3 className="text-sm font-medium text-slate-300 mb-3">Members</h3>
           {members.length === 0 ? (
-            <p className="text-xs text-slate-500">Inga andra medlemmar</p>
+            <p className="text-xs text-slate-500">No other members</p>
           ) : (
             <ul className="space-y-2">
               {members.map((m) => (
@@ -96,7 +96,7 @@ export function ShareModal({ listId, listName, isOwner, onClose }: ShareModalPro
                     <button
                       onClick={() => handleRemove(m.id)}
                       className="text-xs text-red-400 hover:text-red-300"
-                      aria-label={`Ta bort ${m.username}`}
+                      aria-label={`Remove ${m.username}`}
                     >
                       ×
                     </button>
@@ -107,14 +107,14 @@ export function ShareModal({ listId, listName, isOwner, onClose }: ShareModalPro
           )}
         </div>
 
-        {/* Bjud in (endast ägare) */}
+        {/* Invite (owners only) */}
         {isOwner && (
           <form onSubmit={handleInvite} className="space-y-3">
             <label className="text-xs font-medium text-slate-300 block">Username</label>
             <input
               value={inviteUsername}
               onChange={(e) => setInviteUsername(e.target.value)}
-              placeholder="t.ex. anna"
+              placeholder="e.g. anna"
               className="w-full px-3 py-2.5 rounded-lg bg-[#0a0a0a] border border-[#2a2a2e] text-white text-sm focus:outline-none focus:border-indigo-500"
             />
             <button
@@ -122,13 +122,13 @@ export function ShareModal({ listId, listName, isOwner, onClose }: ShareModalPro
               disabled={loading || !inviteUsername.trim()}
               className="w-full px-3 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              {loading ? 'Bjuder in...' : 'Bjud in'}
+              {loading ? 'Inviting...' : 'Invite'}
             </button>
           </form>
         )}
 
         {!isOwner && (
-          <p className="text-xs text-slate-500 mt-2">Du är inte ägare till den här listan och kan inte bjuda in medlemmar.</p>
+          <p className="text-xs text-slate-500 mt-2">You are not the owner of this list and cannot invite members.</p>
         )}
 
         {error && (

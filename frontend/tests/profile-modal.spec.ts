@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { BASE_URL, API_URL } from "./test-config";
 
-test('profil-popupen har stor avatar och enkel stängknapp', async ({ page, request }) => {
+test('profile popup has large avatar and simple close button', async ({ page, request }) => {
   const username = 'profile-test-' + Date.now();
   const password = 'TestPass123!';
   const registerResponse = await request.post(API_URL + '/api/auth/register', {
@@ -9,7 +9,7 @@ test('profil-popupen har stor avatar och enkel stängknapp', async ({ page, requ
       username,
       email: username + '@test.com',
       password,
-      fullName: 'Profil Test',
+      fullName: 'Profile Test',
     },
   });
   expect(registerResponse.ok()).toBeTruthy();
@@ -23,15 +23,15 @@ test('profil-popupen har stor avatar och enkel stängknapp', async ({ page, requ
   await page.goto(BASE_URL);
   await page.evaluate(value => localStorage.setItem('token', value), token);
   await page.reload();
-  await page.getByRole('button', { name: 'Användarmeny' }).click();
+  await page.getByRole('button', { name: 'User menu' }).click();
 
-  const closeButton = page.getByRole('button', { name: 'Stäng profil' });
+  const closeButton = page.getByRole('button', { name: 'Close profile' });
   await expect(closeButton).toBeVisible();
   await expect(closeButton).toHaveText('×');
   await expect(closeButton.locator('xpath=..').locator('svg')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Profil', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Profile', exact: true })).toHaveCount(0);
 
-  const avatar = page.getByRole('img', { name: 'Profilbild' });
+  const avatar = page.getByRole('img', { name: 'Profile picture' });
   await expect(avatar).toHaveText('PT');
   const avatarBox = await avatar.boundingBox();
   expect(avatarBox).not.toBeNull();
@@ -45,8 +45,8 @@ test('profil-popupen har stor avatar och enkel stängknapp', async ({ page, requ
   expect(avatarTextStyle.fontSize).toBeLessThan(30);
   expect(avatarTextStyle.fontWeight).toBe('400');
 
-  const changePasswordButton = page.getByRole('button', { name: 'Byt lösenord' });
-  const logoutButton = page.getByRole('button', { name: 'Logga ut' });
+  const changePasswordButton = page.getByRole('button', { name: 'Change password' });
+  const logoutButton = page.getByRole('button', { name: 'Log out' });
   const changePasswordBox = await changePasswordButton.boundingBox();
   const logoutBox = await logoutButton.boundingBox();
   expect(changePasswordBox).not.toBeNull();

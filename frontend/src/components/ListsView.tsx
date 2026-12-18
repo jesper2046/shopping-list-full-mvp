@@ -62,7 +62,7 @@ export function ListsView({ onSelectList, user, onLogout, onSearch }: ListsViewP
               <button
                 className="p-1 rounded-full hover:bg-[#17171e] transition-colors"
                 onClick={() => setUserMenuOpen(true)}
-                aria-label="Användarmeny"
+                aria-label="User menu"
               >
                 <div className="w-[28px] h-[28px] rounded-full bg-[#6B0043] flex items-center justify-center text-white font-normal text-[14px]">
                   {getInitials(user?.full_name, user?.username)}
@@ -79,7 +79,7 @@ export function ListsView({ onSelectList, user, onLogout, onSearch }: ListsViewP
             <button
               onClick={onSearch}
               className="p-1 rounded-lg hover:bg-[#2a2a2e] transition-colors text-slate-400 hover:text-white"
-              aria-label="Sök"
+              aria-label="Search"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="8" />
@@ -94,10 +94,10 @@ export function ListsView({ onSelectList, user, onLogout, onSearch }: ListsViewP
       <main className="flex-1 w-full py-6 px-4">
         {/* Lists */}
         {loading ? (
-          <div className="text-center py-8 text-slate-400">Laddar listor...</div>
+          <div className="text-center py-8 text-slate-400">Loading lists...</div>
         ) : lists.length === 0 ? (
           <div className="text-center py-10 text-slate-400 text-sm">
-            Inga listor ännu. Skapa din första lista nedan!
+            No lists yet. Create your first list below!
           </div>
         ) : (
           <ul className="space-y-2">
@@ -116,7 +116,7 @@ export function ListsView({ onSelectList, user, onLogout, onSearch }: ListsViewP
                   <button
                       onClick={(e) => { e.stopPropagation(); setShareList(list); }}
                       className="p-1 rounded-lg hover:bg-[#2a2a2e] transition-colors text-slate-400 hover:text-indigo-400"
-                      aria-label="Dela lista"
+                      aria-label="Share list"
                     >
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -127,11 +127,11 @@ export function ListsView({ onSelectList, user, onLogout, onSearch }: ListsViewP
                     </button>
                   </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-400 text-xs">{list.item_count ?? 0} {list.item_count === 1 ? 'vara' : 'varor'}</span>
+                  <span className="text-slate-400 text-xs">{list.item_count ?? 0} {list.item_count === 1 ? 'item' : 'items'}</span>
                   <button
                     onClick={(e) => handleDeleteList(e, list.id)}
                     className="p-2 rounded-lg hover:bg-[#2a2a2e] transition-colors text-slate-400 hover:text-red-400"
-                    aria-label="Ta bort lista"
+                    aria-label="Delete list"
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <polyline points="3 6 5 6 21 6" />
@@ -157,10 +157,10 @@ export function ListsView({ onSelectList, user, onLogout, onSearch }: ListsViewP
         isOpen={deleteModal.isOpen}
         onClose={() => setDeleteModal({ isOpen: false, listId: null })}
         onConfirm={confirmDeleteList}
-        title="Ta bort lista"
-        message="Är du säker på att du vill ta bort den här listan? Alla varor i listan kommer också att tas bort."
-        confirmText="Ta bort"
-        cancelText="Avbryt"
+        title="Delete list"
+        message="Are you sure you want to delete this list? All items in the list will also be deleted."
+        confirmText="Delete"
+        cancelText="Cancel"
         variant="danger"
       />
       {shareList && (

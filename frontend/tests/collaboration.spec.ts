@@ -23,11 +23,11 @@ async function createUser(request: APIRequestContext, prefix: string) {
   return { username, token };
 }
 
-test('vara från annan användare visas utan manuell refresh', async ({ page, request }) => {
+test('item from another user visible without manual refresh', async ({ page, request }) => {
   const owner = await createUser(request, 'collab-owner');
   const member = await createUser(request, 'collab-member');
-  const listName = 'Delad uppdatering ' + Date.now();
-  const itemName = 'Vara från medlem';
+  const listName = 'Shared update ' + Date.now();
+  const itemName = 'Item from member';
 
   const listResponse = await request.post(API_URL + '/api/lists', {
     headers: { Authorization: `Bearer ${owner.token}` },

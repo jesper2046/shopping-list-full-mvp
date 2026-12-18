@@ -9,9 +9,9 @@ interface AdminRecentProps {
 
 function getTypeLabel(type: string): string {
   switch (type) {
-    case 'user': return 'Ny användare';
-    case 'list': return 'Ny lista';
-    case 'item': return 'Ny vara';
+    case 'user': return 'New user';
+    case 'list': return 'New list';
+    case 'item': return 'New item';
     default: return type;
   }
 }
@@ -27,16 +27,16 @@ function getTypeColor(type: string): string {
 
 export function AdminRecent({ recent, pagination, loading, onPageChange }: AdminRecentProps) {
   if (loading) {
-    return <div className="text-center py-8 text-slate-400">Laddar händelser...</div>;
+    return <div className="text-center py-8 text-slate-400">Loading events...</div>;
   }
 
   if (recent.length === 0) {
-    return <div className="text-center py-8 text-slate-400 text-sm">Inga händelser</div>;
+    return <div className="text-center py-8 text-slate-400 text-sm">No events</div>;
   }
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-bold text-white mb-3">Senaste händelser</h2>
+      <h2 className="text-lg font-bold text-white mb-3">Recent events</h2>
       <div className="space-y-2">
         {recent.map((e) => (
           <div key={`${e.id}-${e.type}`} className="bg-[#17171e] border border-[#2a2a2e] rounded-xl p-3 flex items-center justify-between gap-3">
@@ -45,12 +45,12 @@ export function AdminRecent({ recent, pagination, loading, onPageChange }: Admin
                 <span className={`text-sm font-bold ${getTypeColor(e.type)}`}>
                   {getTypeLabel(e.type)}
                 </span>
-                <span className="text-xs text-slate-400">· av {e.owner_name}</span>
+                <span className="text-xs text-slate-400">· by {e.owner_name}</span>
               </div>
               <div className="text-sm font-medium text-white truncate">{e.name}</div>
             </div>
             <div className="text-xs text-slate-400 shrink-0">
-              {new Date(e.created_at).toLocaleString('sv-SE')}
+              {new Date(e.created_at).toLocaleString('en-US')}
             </div>
           </div>
         ))}
@@ -67,10 +67,10 @@ export function AdminRecent({ recent, pagination, loading, onPageChange }: Admin
                 : 'text-indigo-400 hover:bg-indigo-500/10'
             }`}
           >
-            ← Föregående
+            ← Previous
           </button>
           <span className="text-sm text-slate-400">
-            Sida {pagination.page} av {pagination.totalPages}
+            Page {pagination.page} of {pagination.totalPages}
           </span>
           <button
             onClick={() => onPageChange(pagination.page + 1)}
@@ -81,7 +81,7 @@ export function AdminRecent({ recent, pagination, loading, onPageChange }: Admin
                 : 'text-indigo-400 hover:bg-indigo-500/10'
             }`}
           >
-            Nästa →
+            Next →
           </button>
         </div>
       )}

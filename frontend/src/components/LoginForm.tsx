@@ -19,7 +19,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       const user = await login(username, password);
       if (user) onSuccess(user);
     } catch {
-      setError('Felaktigt användarnamn eller lösenord');
+      setError('Invalid username or password');
     }
   };
 

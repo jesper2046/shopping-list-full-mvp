@@ -7,10 +7,10 @@ interface AdminTabsProps {
 
 export function AdminTabs({ activeTab, onTabChange }: AdminTabsProps) {
   const tabs: { id: AdminTab; label: string }[] = [
-    { id: 'stats', label: 'Översikt' },
-    { id: 'users', label: 'Användare' },
-    { id: 'lists', label: 'Listor' },
-    { id: 'items', label: 'Varor' },
+    { id: 'stats', label: 'Overview' },
+    { id: 'users', label: 'Users' },
+    { id: 'lists', label: 'Lists' },
+    { id: 'items', label: 'Items' },
   ];
 
   return (
@@ -27,10 +27,10 @@ export function AdminTabs({ activeTab, onTabChange }: AdminTabsProps) {
         >
           <div className="font-bold mb-1">{tab.label}</div>
           <div className="text-xs text-slate-500">
-            {tab.id === 'stats' && 'Statistik och snabbåtgärder'}
-            {tab.id === 'users' && 'Hantera användare'}
-            {tab.id === 'lists' && 'Alla listor i systemet'}
-            {tab.id === 'items' && 'Alla varor i systemet'}
+            {tab.id === 'stats' && 'Statistics and quick actions'}
+            {tab.id === 'users' && 'Manage users'}
+            {tab.id === 'lists' && 'All lists in system'}
+            {tab.id === 'items' && 'All items in system'}
           </div>
         </button>
       ))}

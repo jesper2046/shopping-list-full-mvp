@@ -52,6 +52,6 @@ export async function loginAsAdmin({ page, request }: { page: Page; request: API
   await page.waitForLoadState("networkidle");
 
   // 4. Bekräfta att admin-vyn är laddad (stats + recent events har hämtats)
-  await expect(page.locator("text=Admin – dashboard")).toBeVisible({ timeout: 30000 });
-  await expect(page.locator("text=Senaste händelser")).toBeVisible({ timeout: 30000 });
+    await expect(page.locator("text=Admin – dashboard")).toBeVisible({ timeout: 30000 });
+    await expect(page.locator("text=Recent events")).toBeVisible({ timeout: 30000 });
 }

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('inloggning visas utan initieringsfel i useOnline', async ({ page, request }) => {
+test('login shows without initialization error in useOnline', async ({ page, request }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
@@ -17,17 +17,17 @@ test('inloggning visas utan initieringsfel i useOnline', async ({ page, request 
   expect(registerResponse.ok()).toBeTruthy();
 
   await page.goto('/');
-  await page.click('text=Jag har redan ett konto');
-  await page.fill('input[placeholder="Användarnamn"]', username);
-  await page.fill('input[placeholder="Lösenord"]', password);
+  await page.click('text=I already have an account');
+  await page.fill('input[placeholder="Username"]', username);
+  await page.fill('input[placeholder="Password"]', password);
   await page.click('button[type="submit"]');
 
   await page.waitForTimeout(1000);
   expect(pageErrors).toEqual([]);
-  await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('input[placeholder="New list"]')).toBeVisible({ timeout: 10000 });
 });
 
-test('offline-bannern är dold när backend svarar', async ({ page, request }) => {
+test('offline banner is hidden when backend responds', async ({ page, request }) => {
   const username = 'banner-test-' + Date.now();
   const password = 'TestPass123!';
   const registerResponse = await request.post('http://localhost:8000/api/auth/register', {
@@ -50,6 +50,6 @@ test('offline-bannern är dold när backend svarar', async ({ page, request }) =
   await page.evaluate(value => localStorage.setItem('token', value), token);
   await page.reload();
 
-  await expect(page.locator('input[placeholder="Ny lista"]')).toBeVisible({ timeout: 10000 });
-  await expect(page.getByText('Du är offline — ändringar sparas lokalt och synkas när du är online igen')).toBeHidden();
+  await expect(page.locator('input[placeholder="New list"]')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByText('You are offline — changes saved locally and synced when online again')).toBeHidden();
 });

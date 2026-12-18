@@ -47,14 +47,14 @@ export function SearchView({ onClose, onSelectResult }: SearchViewProps) {
             <circle cx="11" cy="11" r="8" />
             <path d="M21 21l-4.35-4.35" />
           </svg>
-          <h1 className="text-lg font-bold tracking-tight">Sök</h1>
+          <h1 className="text-lg font-bold tracking-tight">Search</h1>
         </div>
         <button
           onClick={onClose}
           className="text-lg font-medium hover:text-indigo-400 transition-colors"
-          aria-label="Avbryt"
+          aria-label="Cancel"
         >
-          Avbryt
+          Cancel
         </button>
       </header>
 
@@ -65,14 +65,14 @@ export function SearchView({ onClose, onSelectResult }: SearchViewProps) {
           value={query}
           onChange={handleChange}
           onKeyDown={handleSubmit}
-          placeholder="Sök efter vara…"
+          placeholder="Search for item..."
           className="w-full px-4 py-3 rounded-xl bg-[#17171e] border border-[#2a2a2e] text-white text-base focus:outline-none focus:border-indigo-500 pr-10"
         />
         {query.trim() && (
           <button
             onClick={() => { setQuery(''); setResults([]); }}
             className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white"
-            aria-label="Rensa sökning"
+            aria-label="Clear search"
           >
             ×
           </button>
@@ -82,14 +82,14 @@ export function SearchView({ onClose, onSelectResult }: SearchViewProps) {
       {/* Results or empty state */}
       <main className="flex-1 w-full overflow-y-auto px-4 pb-4 flex flex-col items-center">
         {loading ? (
-          <div className="text-center py-20 text-slate-400">Söker…</div>
+          <div className="text-center py-20 text-slate-400">Searching...</div>
         ) : results.length === 0 && query.trim() ? (
           <div className="text-center py-20 flex flex-col items-center">
             <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-indigo-400 mb-6">
               <circle cx="11" cy="11" r="8" />
               <path d="M21 21l-4.35-4.35" />
             </svg>
-            <p className="text-slate-400 text-base">Inga träffar för “{query}”</p>
+            <p className="text-slate-400 text-base">No results for "{query}"</p>
           </div>
         ) : results.length === 0 ? (
           <div className="text-center py-20 flex flex-col items-center">
@@ -98,7 +98,7 @@ export function SearchView({ onClose, onSelectResult }: SearchViewProps) {
               <path d="M21 21l-4.35-4.35" />
             </svg>
             <p className="text-slate-300 text-base leading-relaxed px-4">
-              Vad letar du efter? Du kan söka i uppgifter, steg och anteckningar
+              What are you looking for? You can search items, steps, and notes
             </p>
           </div>
         ) : (
@@ -111,7 +111,7 @@ export function SearchView({ onClose, onSelectResult }: SearchViewProps) {
               >
                 <div className="flex-1 min-w-0">
                   <span className="block text-white truncate">{result.name}</span>
-                  <span className="block text-slate-400 text-xs mt-0.5">Lista: {result.list_name}</span>
+                  <span className="block text-slate-400 text-xs mt-0.5">List: {result.list_name}</span>
                 </div>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-400 flex-shrink-0">
                   <polyline points="9 18 15 12 9 6" />

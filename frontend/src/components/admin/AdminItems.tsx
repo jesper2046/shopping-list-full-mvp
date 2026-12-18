@@ -9,19 +9,19 @@ interface AdminItemsProps {
 
 export function AdminItems({ items, pagination, loading, onPageChange }: AdminItemsProps) {
   if (loading) {
-    return <div className="text-center py-8 text-slate-400">Laddar varor...</div>;
+    return <div className="text-center py-8 text-slate-400">Loading items...</div>;
   }
 
   if (items.length === 0) {
-    return <div className="text-center py-8 text-slate-400 text-sm">Inga varor hittades</div>;
+    return <div className="text-center py-8 text-slate-400 text-sm">No items found</div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-white">Alla varor</h2>
+        <h2 className="text-lg font-bold text-white">All items</h2>
         <button className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">
-          Uppdatera
+          Refresh
         </button>
       </div>
 
@@ -31,19 +31,19 @@ export function AdminItems({ items, pagination, loading, onPageChange }: AdminIt
             <div className="flex-1 min-w-0">
               <div className="text-sm font-bold text-white">{item.name}</div>
               <div className="text-xs text-slate-400">
-                Lista: {item.list_name} · Ägare: {item.owner_name}
+                List: {item.list_name} · Owner: {item.owner_name}
               </div>
             </div>
             <div className="flex items-center gap-4 shrink-0">
               <span className={`text-xs font-medium ${
                 item.completed === 1 ? 'text-green-400' : 'text-slate-400'
               }`}>
-                {item.completed === 1 ? 'Klar' : 'Öppen'}
+                {item.completed === 1 ? 'Completed' : 'Open'}
               </span>
               <span className={`text-xs font-medium ${
                 item.starred === 1 ? 'text-yellow-400' : 'text-slate-400'
               }`}>
-                {item.starred === 1 ? '★ Favorit' : ''}
+                {item.starred === 1 ? '★ Favorite' : ''}
               </span>
             </div>
           </div>
@@ -61,10 +61,10 @@ export function AdminItems({ items, pagination, loading, onPageChange }: AdminIt
                 : 'text-indigo-400 hover:bg-indigo-500/10'
             }`}
           >
-            ← Föregående
+            ← Previous
           </button>
           <span className="text-sm text-slate-400">
-            Sida {pagination.page} av {pagination.totalPages}
+            Page {pagination.page} of {pagination.totalPages}
           </span>
           <button
             onClick={() => onPageChange(pagination.page + 1)}
@@ -75,7 +75,7 @@ export function AdminItems({ items, pagination, loading, onPageChange }: AdminIt
                 : 'text-indigo-400 hover:bg-indigo-500/10'
             }`}
           >
-            Nästa →
+            Next →
           </button>
         </div>
       )}

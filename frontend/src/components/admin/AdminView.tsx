@@ -97,12 +97,12 @@ export function AdminView({ token, user, onLogout }: AdminViewProps) {
         <div className="flex items-center justify-between w-full self-stretch">
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold text-indigo-400">Admin – dashboard</h1>
-          </div>
-          <div className="flex items-center gap-3">
+            </div>
+            <div className="flex items-center gap-3">
             <button
               onClick={() => setUserMenuOpen(true)}
               className="flex items-center gap-2 p-2 rounded-lg hover:bg-[#17171e] transition-colors"
-              aria-label="Användarmeny"
+              aria-label="User menu"
             >
               <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
                 {user?.username?.[0].toUpperCase() || 'A'}
@@ -119,15 +119,15 @@ export function AdminView({ token, user, onLogout }: AdminViewProps) {
           <div className="grid grid-cols-3 gap-3 mb-6">
             <div className="bg-[#17171e] border border-[#2a2a2e] rounded-xl p-4 text-center">
               <div className="text-3xl font-bold text-indigo-400">{stats.user_count}</div>
-              <div className="text-xs text-slate-400">Användare</div>
+              <div className="text-xs text-slate-400">Users</div>
             </div>
             <div className="bg-[#17171e] border border-[#2a2a2e] rounded-xl p-4 text-center">
               <div className="text-3xl font-bold text-green-400">{stats.list_count}</div>
-              <div className="text-xs text-slate-400">Listor</div>
+              <div className="text-xs text-slate-400">Lists</div>
             </div>
             <div className="bg-[#17171e] border border-[#2a2a2e] rounded-xl p-4 text-center">
               <div className="text-3xl font-bold text-yellow-400">{stats.item_count}</div>
-              <div className="text-xs text-slate-400">Varor</div>
+              <div className="text-xs text-slate-400">Items</div>
             </div>
           </div>
         )}

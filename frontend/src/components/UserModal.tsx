@@ -13,7 +13,7 @@ interface UserModalProps {
 export function UserModal({ isOpen, onClose, onLogout, username, email, fullName }: UserModalProps) {
   const initials = (() => {
     if (fullName) {
-      const parts = fullName.trim().split(/\s+/);
+      const parts = fullName.trim().split(/s+/);
       if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
       return parts[0][0].toUpperCase();
     }
@@ -29,7 +29,7 @@ export function UserModal({ isOpen, onClose, onLogout, username, email, fullName
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
       role="dialog"
       aria-modal="true"
-      aria-label="Användarprofil"
+      aria-label="User profile"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -40,7 +40,7 @@ export function UserModal({ isOpen, onClose, onLogout, username, email, fullName
           <button
             onClick={onClose}
             className="w-11 h-11 flex items-center justify-center text-2xl font-normal hover:text-indigo-400 transition-colors"
-            aria-label="Stäng profil"
+            aria-label="Close profile"
           >
             ×
           </button>
@@ -49,7 +49,7 @@ export function UserModal({ isOpen, onClose, onLogout, username, email, fullName
         {/* Avatar */}
         <div
           role="img"
-          aria-label="Profilbild"
+          aria-label="Profile picture"
           className="w-[155.52px] h-[155.52px] rounded-full border-4 border-[#2a2a2e] bg-[#6B0043] flex items-center justify-center text-white text-xl font-normal mb-6 shadow-lg"
         >
           {initials}
@@ -71,13 +71,13 @@ export function UserModal({ isOpen, onClose, onLogout, username, email, fullName
             onClick={() => setChangePasswordOpen(true)}
             className="w-full h-[52px] px-4 rounded-xl bg-[#17171e] border border-[#2a2a2e] text-white text-base font-medium hover:bg-[#2a2a2e] transition-colors"
           >
-            Byt lösenord
+            Change password
           </button>
           <button
             onClick={onLogout}
             className="w-full h-[52px] px-4 rounded-xl bg-[#6B0043] text-white text-base font-medium hover:bg-[#8B0063] transition-colors"
           >
-            Logga ut
+            Log out
           </button>
         </div>
 

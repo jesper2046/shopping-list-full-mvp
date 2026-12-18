@@ -163,9 +163,13 @@ Resources:
                   (curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64 -o /usr/local/bin/cloudflared && chmod +x /usr/local/bin/cloudflared)
           fi
 
-          # Create named tunnel with "api" prefix
+          # Create named tunnel
           echo "--- Creating Cloudflare Tunnel ---"
-          cloudflared tunnel create shopping-list-api 2>/dev/null
+          cloudflared tunnel create shopping-list-api 2>/dev/null || echo "Tunnel already exists"
+
+          # Create DNS route for custom hostname (automated)
+          echo "--- Creating DNS route for api.jesper-renck.workers.dev ---"
+          cloudflared tunnel route dns shopping-list-api api.jesper-renck.workers.dev 2>/dev/null || echo "DNS route may already exist"
 
           # Start tunnel forwarding to localhost:8000
           echo "--- Starting tunnel forwarding ---"

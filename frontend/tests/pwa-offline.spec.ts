@@ -1,10 +1,9 @@
-// E2E-tester för offline app-skal i produktionsbygge
-// Kör med: npx playwright test tests/pwa-offline.spec.ts --project=chromium
+// E2E tests for offline app shell in production build
+// Run with: npx playwright test tests/pwa-offline.spec.ts --project=chromium
 
 import { test, expect } from "@playwright/test";
+import { BASE_URL, API_URL } from "./test-config";
 
-const PREVIEW_URL = "http://localhost:4174";
-const API_URL = "http://127.0.0.1:8000";
 
 async function registerAndLogin(page: any, request: any, prefix: string) {
   const username = prefix + "-" + Date.now();
@@ -21,61 +20,61 @@ async function registerAndLogin(page: any, request: any, prefix: string) {
   expect(login.ok()).toBeTruthy();
   const data = await login.json();
 
-  await page.goto(PREVIEW_URL);
+  await page.goto(BASE_URL);
   await page.evaluate((t: string) => localStorage.setItem("token", t), data.token);
   await page.reload();
 
   return { username, token: data.token };
 }
 
-test.describe("PWA Offline – app-skal i produktionsbygge", () => {
+test.describe("PWA Offline – app shell in production build", () => {
 
-  test("service worker är aktiv och har precachat app-skalet", async ({ page, request, context }) => {
-    // Rensa service workern före testet för att undvika gammal version
+  test("service worker is active and has precached app shell", async ({ page, request, context }) => {
+    // Clear service worker before test to avoid old version
     await context.addInitScript(() => {
       navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
     });
     
     await registerAndLogin(page, request, "pwa-offline");
 
-    // Skapa en lista med en vara (online)
-    await page.fill('input[placeholder="Ny lista"]', "Offline test lista");
+    // Create a list with an item (online)
+    await page.fill('input[placeholder="New list"]', "Offline test list");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    await page.locator('text="Offline test lista"').click();
+    await page.locator('text="Offline test list"').click();
     await page.waitForTimeout(1000);
 
-    await page.fill('input[placeholder="Lägg till en vara..."]', "Offline vara");
+    await page.fill('input[placeholder="Add an item..."]', "Offline item");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    // Verifiera att varan finns online
-    await expect(page.locator('text="Offline vara"')).toBeVisible();
+    // Verify item exists online
+    await expect(page.locator('text="Offline item"')).toBeVisible();
 
-    // Gå tillbaka till listvyn
-    await page.locator('button[aria-label="Tillbaka till listor"]').click();
+    // Go back to list view
+    await page.locator('button[aria-label="Back to lists"]').click();
     await page.waitForTimeout(500);
 
-    // Verifiera att service worker är registrerad OCH aktiv
+    // Verify service worker is registered AND active
     const swReady = await page.evaluate(async () => {
       if (!("serviceWorker" in navigator)) return { supported: false };
       const reg = await navigator.serviceWorker.getRegistration();
       if (!reg) return { supported: true, registered: false, controlling: false };
       
-      // Vänta på att SW blir aktiv och styr sidan
+      // Wait for SW to become active and control page
       if (navigator.serviceWorker.controller) {
         return { supported: true, registered: true, controlling: true };
       }
       
-      // Om ingen controller än, vänta på controllerchange
+      // If no controller yet, wait for controllerchange
       await new Promise<void>((resolve) => {
         const handleControllerChange = () => {
           navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
           resolve();
         };
         navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange);
-        // Timeout efter 5 sekunder
+        // Timeout after 5 seconds
         setTimeout(resolve, 5000);
       });
       
@@ -86,7 +85,7 @@ test.describe("PWA Offline – app-skal i produktionsbygge", () => {
     expect(swReady.controlling).toBeTruthy();
     console.log("Service Worker status:", swReady);
 
-    // Verifiera att app-skalet (index.html, JS, CSS, manifest, ikoner) är precachat
+    // Verify app shell (index.html, JS, CSS, manifest, icons) is precached
     const cacheStatus = await page.evaluate(async () => {
       const cacheNames = await caches.keys();
       const precacheName = cacheNames.find(name => name.startsWith('workbox-precache'));
@@ -96,7 +95,7 @@ test.describe("PWA Offline – app-skal i produktionsbygge", () => {
       const requests = await cache.keys();
       const urls = requests.map(r => r.url);
       
-      // Kontrollera att nyckelresurser finns
+      // Check that key resources exist
       const hasIndex = urls.some(u => u.endsWith('/index.html') || u.includes('/index.html'));
       const hasManifest = urls.some(u => u.endsWith('/manifest.webmanifest') || u.includes('/manifest.webmanifest'));
       const hasJS = urls.some(u => u.includes('/assets/index-') && u.endsWith('.js'));
@@ -112,7 +111,7 @@ test.describe("PWA Offline – app-skal i produktionsbygge", () => {
         hasJS,
         hasCSS,
         hasIcons,
-        urls: urls // alla URLs för debug
+        urls: urls // all URLs for debug
       };
     });
     
@@ -123,48 +122,48 @@ test.describe("PWA Offline – app-skal i produktionsbygge", () => {
     expect(cacheStatus.hasJS).toBeTruthy();
     expect(cacheStatus.hasCSS).toBeTruthy();
     expect(cacheStatus.hasIcons).toBeTruthy();
-    // manifest kan vara i en annan cache eller inte precachas - logga varning men krash inte
+    // manifest may be in another cache or not precached - log warning but don't crash
     if (!cacheStatus.hasManifest) {
-      console.warn("Varning: manifest.webmanifest hittades inte i precache");
+      console.warn("Warning: manifest.webmanifest not found in precache");
     }
 
-    console.log("✅ Service worker är aktiv och app-skalet är precachat");
+    console.log("✅ Service worker is active and app shell is precached");
   });
 
-  test("ny vara läggs till offline och synkas när online", async ({ page, request, context }) => {
+  test("new item added offline and syncs when online", async ({ page, request, context }) => {
     await registerAndLogin(page, request, "pwa-offline-add");
 
-    // Skapa en lista
-    await page.fill('input[placeholder="Ny lista"]', "Ny lista offline");
+    // Create a list
+    await page.fill('input[placeholder="New list"]', "New list offline");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    await page.locator('text="Ny lista offline"').click();
+    await page.locator('text="New list offline"').click();
     await page.waitForTimeout(1000);
 
-    // Gå offline
+    // Go offline
     await context.setOffline(true);
     await page.waitForTimeout(2000);
 
-    // Lägg till vara offline
-    await page.fill('input[placeholder="Lägg till en vara..."]', "Ny offline vara");
+    // Add item offline
+    await page.fill('input[placeholder="Add an item..."]', "New offline item");
     await page.keyboard.press("Enter");
     await page.waitForTimeout(1000);
 
-    // Varan skall visas direkt offline (optimistic UI)
-    await expect(page.locator('text="Ny offline vara"')).toBeVisible({ timeout: 10000 });
+    // Item should be visible immediately offline (optimistic UI)
+    await expect(page.locator('text="New offline item"')).toBeVisible({ timeout: 10000 });
 
-    // Gå online igen
+    // Go online again
     await context.setOffline(false);
     await page.waitForTimeout(5000);
 
-    // Vänta på synkning
-    await expect(page.locator('text=Du är offline')).not.toBeVisible({ timeout: 15000 });
+    // Wait for sync
+    await expect(page.locator('text=You are offline')).not.toBeVisible({ timeout: 15000 });
 
-    // Varan skall fortfarande finnas efter synkning
-    await expect(page.locator('text="Ny offline vara"')).toBeVisible({ timeout: 10000 });
+    // Item should still exist after sync
+    await expect(page.locator('text="New offline item"')).toBeVisible({ timeout: 10000 });
 
-    console.log("✅ Ny vara offline → synkas när online");
+    console.log("✅ New item offline → syncs when online");
   });
 
 });
