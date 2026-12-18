@@ -94,10 +94,10 @@ export function ListsView({ onSelectList, user, onLogout, onSearch }: ListsViewP
       <main className="flex-1 w-full py-6 px-4">
         {/* Lists */}
         {loading ? (
-          <div className="text-center py-8 text-slate-400">Loading lists...</div>
+          <div className="text-center py-8 text-slate-400">Laddar listor...</div>
         ) : lists.length === 0 ? (
           <div className="text-center py-10 text-slate-400 text-sm">
-            No lists yet. Create your first list below!
+            No lists yet. Skapa din första lista nedan!
           </div>
         ) : (
           <ul className="space-y-2">
@@ -146,7 +146,7 @@ export function ListsView({ onSelectList, user, onLogout, onSearch }: ListsViewP
       </main>
 
       <AddItemFooter
-        placeholder="New list"
+        placeholder="Ny lista"
         value={newListName}
         onChange={(e) => setNewListName(e.target.value)}
         onSubmit={(e) => { e.preventDefault(); createList(newListName); setNewListName(''); }}
@@ -157,10 +157,10 @@ export function ListsView({ onSelectList, user, onLogout, onSearch }: ListsViewP
         isOpen={deleteModal.isOpen}
         onClose={() => setDeleteModal({ isOpen: false, listId: null })}
         onConfirm={confirmDeleteList}
-        title="Delete list"
-        message="Are you sure you want to delete this list? All items in the list will also be deleted."
-        confirmText="Delete"
-        cancelText="Cancel"
+        title="Radera lista"
+                message="är du säker på att du vill radera den här listan? Alla objekt i listan kommer också att raderas."
+                confirmText="Radera"
+                cancelText="Avbryt"
         variant="danger"
       />
       {shareList && (

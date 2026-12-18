@@ -179,7 +179,7 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
 
                   {openItems.length === 0 && !loading && (
                     <div className="text-center py-8 text-slate-400 text-sm">
-                      No items in list yet. Add your first item above!
+                      No items in list yet. Lägg till din första vara ovan!
                     </div>
                   )}
                 </div>
@@ -214,12 +214,12 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
                 )}
 
         {loading && (
-          <div className="text-center py-8 text-slate-400">Loading items...</div>
+          <div className="text-center py-8 text-slate-400">Laddar objekt...</div>
         )}
       </main>
 
       <AddItemFooter
-              placeholder="Add an item..."
+              placeholder="Lägg till en vara..."
               value={newItemName}
               onChange={(e) => setNewItemName(e.target.value)}
               onSubmit={(e) => { e.preventDefault(); addItem(list!.id, newItemName); setNewItemName(''); }}

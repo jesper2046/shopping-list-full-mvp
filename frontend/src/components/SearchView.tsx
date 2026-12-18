@@ -52,9 +52,9 @@ export function SearchView({ onClose, onSelectResult }: SearchViewProps) {
         <button
           onClick={onClose}
           className="text-lg font-medium hover:text-indigo-400 transition-colors"
-          aria-label="Cancel"
+          aria-label="Avbryt"
         >
-          Cancel
+          Avbryt
         </button>
       </header>
 
@@ -65,7 +65,7 @@ export function SearchView({ onClose, onSelectResult }: SearchViewProps) {
           value={query}
           onChange={handleChange}
           onKeyDown={handleSubmit}
-          placeholder="Search for item..."
+          placeholder="Sök efter vara..."
           className="w-full px-4 py-3 rounded-xl bg-[#17171e] border border-[#2a2a2e] text-white text-base focus:outline-none focus:border-indigo-500 pr-10"
         />
         {query.trim() && (
@@ -82,14 +82,14 @@ export function SearchView({ onClose, onSelectResult }: SearchViewProps) {
       {/* Results or empty state */}
       <main className="flex-1 w-full overflow-y-auto px-4 pb-4 flex flex-col items-center">
         {loading ? (
-          <div className="text-center py-20 text-slate-400">Searching...</div>
+          <div className="text-center py-20 text-slate-400">Söker...</div>
         ) : results.length === 0 && query.trim() ? (
           <div className="text-center py-20 flex flex-col items-center">
             <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-indigo-400 mb-6">
               <circle cx="11" cy="11" r="8" />
               <path d="M21 21l-4.35-4.35" />
             </svg>
-            <p className="text-slate-400 text-base">No results for "{query}"</p>
+            <p className="text-slate-400 text-base">Inga resultat för "{query}"</p>
           </div>
         ) : results.length === 0 ? (
           <div className="text-center py-20 flex flex-col items-center">
@@ -98,7 +98,7 @@ export function SearchView({ onClose, onSelectResult }: SearchViewProps) {
               <path d="M21 21l-4.35-4.35" />
             </svg>
             <p className="text-slate-300 text-base leading-relaxed px-4">
-              What are you looking for? You can search items, steps, and notes
+              Vad letar du efter? Du kan söka på varor, steg och kommentarer
             </p>
           </div>
         ) : (
