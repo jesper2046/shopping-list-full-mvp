@@ -26,7 +26,9 @@ const pool = new Pool({
   ...(useSupabase
     ? {
         connectionString: process.env.DIRECT_DB_URL,
-        // Supabase PostgreSQL is endpoint-facing; no host/port parsing needed
+        // Supabase session pooler uses self-signed cert; disable verification
+        // sslmode from connection string is ignored when ssl object is provided
+        ssl: { rejectUnauthorized: false },
       }
     : {
         host: process.env.DB_HOST || 'localhost',
@@ -45,6 +47,16 @@ app.use((req: any, res: any, next: any) => {
     console.log('BODY:', req.path, JSON.stringify(req.body));
   }
   next();
+});
+
+// Health check endpoint
+app.get('/api/health', async (_req: any, res: any) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok', database: 'connected' });
+  } catch (e: any) {
+    res.status(503).json({ status: 'error', database: 'disconnected', error: e.message });
+  }
 });
 
 async function hashPassword(password: string): Promise<string> {
@@ -691,40 +703,28 @@ async function init() {
   });
 
   // Test-only endpoint: truncate all test data tables
-  if (process.env.NODE_ENV !== 'production') {
-    app.post('/api/_test/cleanup', async (_req: any, res: any) => {
-      try {
-        await query('TRUNCATE list_items, list_members, lists, users, sessions RESTART IDENTITY CASCADE');
-        // Re-create admin user after cleanup
-        const bcrypt = await import('bcrypt');
-        const adminHash = await bcrypt.hash('admin', 12);
-        await query('INSERT INTO users (username, email, password_hash, full_name) VALUES ($1, $2, $3, $4) ON CONFLICT (username) DO NOTHING', ['admin', 'admin@local', adminHash, 'Admin User']);
-        res.json({ ok: true });
-      } catch (err: any) {
-        console.error('Test cleanup failed:', err);
-        res.status(500).json({ error: err.message });
-      }
+    if (process.env.NODE_ENV !== 'production') {
+      app.post('/api/_test/cleanup', async (_req: any, res: any) => {
+        try {
+          await query('TRUNCATE list_items, list_members, lists, users, sessions RESTART IDENTITY CASCADE');
+          // Re-create admin user after cleanup
+          const bcrypt = await import('bcrypt');
+          const adminHash = await bcrypt.hash('admin', 12);
+          await query('INSERT INTO users (username, email, password_hash, full_name) VALUES ($1, $2, $3, $4) ON CONFLICT (username) DO NOTHING', ['admin', 'admin@local', adminHash, 'Admin User']);
+          res.json({ ok: true });
+        } catch (err: any) {
+          console.error('Test cleanup failed:', err);
+          res.status(500).json({ error: err.message });
+        }
+      });
+    }
+
+    // 404 for non-API routes (frontend is served from Cloudflare Pages)
+    app.use((_req: any, res: any) => {
+      res.status(404).json({ error: 'Not found - API only' });
     });
-  }
 
-  const frontendDist = path.join(__dirname, '..', '..', 'frontend', 'dist');
-  app.use(express.static(frontendDist));
-
-  // Mockup-bilder som används av den separata landningssidan
-  const mockupDir = path.join(__dirname, '..', '..', 'frontend', 'mockup');
-  app.use('/mockup', express.static(mockupDir));
-
-  // Landningssidan serveras separat från React-appen (kommer att ligga i egen S3-mapp senare)
-  const landingDir = path.join(__dirname, '..', '..', 'frontend', 'landing');
-  app.get('/landing', (_req: any, res: any) => {
-    res.sendFile(path.join(landingDir, 'index.html'));
-  });
-
-  app.get('*', (req: any, res: any) => {
-    res.sendFile(path.join(frontendDist, 'index.html'));
-  });
-
-  app.use((err: any, req: any, res: any, next: any) => {
+    app.use((err: any, req: any, res: any, next: any) => {
     console.error('Unhandled error:', err);
     res.status(500).json({ error: 'Internal server error: ' + (err.message || 'unknown') });
   });

@@ -32,7 +32,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
       }
     } catch (err: unknown) {
       console.error('RegisterForm: error caught:', err);
-      setError(err instanceof Error ? err.message : 'Registration failed');
+      setError(err instanceof Error ? err.message : 'Registrering misslyckades');
     }
     console.log('RegisterForm: handleSubmit finished');
   };
@@ -48,7 +48,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           name="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          placeholder="Username"
+          placeholder="Användarnamn"
           className="p-3 px-4 text-sm border border-[#3a3a3e] rounded-xl outline-none bg-[#17171e] text-white w-full min-h-[44px] focus:border-indigo-500 transition-colors duration-150"
           required
           autoComplete="username"
@@ -58,7 +58,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           name="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
+          placeholder="E-post"
           className="p-3 px-4 text-sm border border-[#3a3a3e] rounded-xl outline-none bg-[#17171e] text-white w-full min-h-[44px] focus:border-indigo-500 transition-colors duration-150"
           required
           autoComplete="email"
@@ -68,7 +68,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           name="fullName"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          placeholder="Full name"
+          placeholder="Fullt namn"
           className="p-3 px-4 text-sm border border-[#3a3a3e] rounded-xl outline-none bg-[#17171e] text-white w-full min-h-[44px] focus:border-indigo-500 transition-colors duration-150"
           required
           autoComplete="name"
@@ -79,7 +79,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
             type={showPassword ? 'text' : 'password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
+            placeholder="Lösenord"
             className="pr-12 p-3 px-4 text-sm border border-[#3a3a3e] rounded-xl outline-none bg-[#17171e] text-white w-full min-h-[44px] focus:border-indigo-500 transition-colors duration-150"
             autoComplete="new-password"
           />
@@ -96,17 +96,17 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
           type="submit"
           className="bg-indigo-600 text-white font-semibold border-none rounded-xl cursor-pointer min-h-[44px] px-4 text-sm hover:bg-indigo-700 transition-all duration-150 shadow-md shadow-indigo-500/20"
         >
-          Create account
+          Skapa konto
         </button>
       </form>
       <p className="text-xs text-indigo-500 cursor-pointer text-left px-2 min-h-[40px]">
-        Do you already have an account?{' '}
+        Har du redan ett konto?{' '}
         <button
           type="button"
           className="text-indigo-500 underline underline-offset-2"
           onClick={() => window.location.reload()} // TODO: navigera till login
         >
-          Log in
+          Logga in
         </button>
       </p>
     </div>

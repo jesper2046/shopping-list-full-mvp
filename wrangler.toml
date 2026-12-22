@@ -1,0 +1,23 @@
+# Cloudflare Worker Configuration
+name = "shopping-list-api-proxy"
+main = "infrastructure/workers/api-proxy.js"
+compatibility_date = "2024-01-01"
+account_id = "YOUR_ACCOUNT_ID"
+
+# Route to your persistent API URL
+routes = [
+  { pattern = "api.jesper-renck.workers.dev/*", zone_id = "YOUR_ZONE_ID" }
+]
+
+[vars]
+# Set these via wrangler secret for sensitive values
+# BACKEND_HOST = "YOUR_EC2_PUBLIC_IP"
+# DB_PASSWORD = "your_password"
+
+# For development
+[dev]
+port = 8787
+
+# Environment variables (production)
+[env.production.vars]
+BACKEND_PORT = "8000"

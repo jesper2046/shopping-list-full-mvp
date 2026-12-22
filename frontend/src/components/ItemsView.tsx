@@ -144,15 +144,12 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
               <div className="w-full flex flex-col gap-1">
                 <div className="flex items-start gap-2">
                   <button
-                    className="flex items-start gap-2 text-indigo-500 font-bold text-lg p-4 min-h-[48px] hover:bg-[#17171e] transition-colors"
-                    onClick={onBack}
-                    aria-label="Back to lists"
-                  >
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="15 18 9 12 15 6" />
-                      </svg>
-                    <span className="text-slate-400 font-medium text-sm mt-2">Lists</span>
-                  </button>
+                                      className="flex items-center justify-center text-indigo-500 font-bold text-lg p-4 min-h-[48px] min-w-[48px] hover:bg-[#17171e] transition-colors"
+                                      onClick={onBack}
+                                      aria-label="Tillbaka"
+                                    >
+                                      &lt;
+                                    </button>
                 </div>
                 <div className="flex items-start gap-2">
                   <h1 className="mb-0 mt-0 text-3xl font-bold text-indigo-400 tracking-tight leading-none">
@@ -182,7 +179,7 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
 
                   {openItems.length === 0 && !loading && (
                     <div className="text-center py-8 text-slate-400 text-sm">
-                      No items in list yet. Add your first item above!
+                      No items in list yet. Lägg till din första vara ovan!
                     </div>
                   )}
                 </div>
@@ -217,12 +214,12 @@ export function ItemsView({ list, onBack }: ItemsViewProps) {
                 )}
 
         {loading && (
-          <div className="text-center py-8 text-slate-400">Loading items...</div>
+          <div className="text-center py-8 text-slate-400">Laddar objekt...</div>
         )}
       </main>
 
       <AddItemFooter
-              placeholder="Add an item..."
+              placeholder="Lägg till en vara..."
               value={newItemName}
               onChange={(e) => setNewItemName(e.target.value)}
               onSubmit={(e) => { e.preventDefault(); addItem(list!.id, newItemName); setNewItemName(''); }}
