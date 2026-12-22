@@ -1,0 +1,57 @@
+# Dockerfile.backend - Multi-stage build for Shopping List backend
+# Build: docker build -t shopping-list-api:latest -f Dockerfile.backend .
+# Run with Supabase + Tunnel: docker run -d -p 8000:8000 -e USE_SUPABASE=true -e DIRECT_DB_URL="..." -e TUNNEL_ID=... shopping-list-api:latest
+# Run with local PostgreSQL + Tunnel: docker run -d -p 8000:8000 -e USE_SUPABASE=false -e DB_HOST=... -e TUNNEL_ID=... shopping-list-api:latest
+# Run locally (no tunnel): docker run -d -p 8000:8000 -e USE_SUPABASE=false -e DB_HOST=host ... shopping-list-api:latest
+
+# ====================
+# Stage 1: Builder
+# ====================
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Copy package files and install dependencies
+COPY backend/package*.json ./
+RUN npm ci --only=production
+
+# Copy source code
+COPY backend/ ./
+
+# Build TypeScript
+RUN npm run build
+
+# ====================
+# Stage 2: Runtime with Cloudflare Tunnel
+# ====================
+FROM node:20-alpine AS runtime
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+# Install cloudflared (Cloudflare tunnel agent) for persistent URL
+RUN apk add --no-cache cloudflared || \
+    apk add --no-cache curl && \
+    curl -L -o /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64 && \
+    chmod +x /usr/local/bin/cloudflared
+
+# Copy built files and dependencies from builder
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+
+# Copy infrastructure migrations (needed at runtime for migrations)
+COPY infrastructure/migrations ./infrastructure/migrations
+
+# Create entrypoint script
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+EXPOSE 8000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -q -O /dev/null http://localhost:8000/api/health || exit 1
+
+ENTRYPOINT ["docker-entrypoint.sh"]

@@ -1,6 +1,7 @@
 import { getItems as localGetItems } from './local';
 
-const API_BASE = '';
+// API_BASE is set at build time via NEXT_PUBLIC_API_URL Vite env var
+const API_BASE = import.meta.env.NEXT_PUBLIC_API_URL || '';
 
 export async function fetchApi<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem('token');
